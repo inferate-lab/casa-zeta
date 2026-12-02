@@ -696,7 +696,7 @@ main a, main button, main input, main .card, main .chips, main .pillar, main .gr
 }
 
 .modal-media { position: sticky; top: 0; align-self: start; display: flex; flex-direction: column; }
-.modal-media .modal-art { position: relative !important; top: auto; }
+.modal-media .modal-art { position: relative !important; top: auto; width: 100%; flex: none; }
 .trust { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 16px; }
 .trust li { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; font-size: 12px; font-weight: 600; padding: 12px 8px; border-radius: 14px; background: rgba(127,127,127,0.08); border: 1px solid var(--c-line, var(--line)); color: var(--c-text, var(--text)); }
 .trust li span { font-size: 18px; }
