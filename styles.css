@@ -554,13 +554,13 @@ main a, main button, main input, main .card, main .chips, main .pillar, main .gr
 }
 
 .modal[class*="theme-"] .modal-info { color: var(--c-text); }
-.modal.theme-medicinal, .modal.theme-gourmet, .modal.theme-cultivo { background: var(--c-bg); border-color: var(--c-line); }
-.modal.theme-medicinal .modal-info > p:not(.eyebrow), .modal.theme-gourmet .modal-info > p:not(.eyebrow), .modal.theme-cultivo .modal-info > p:not(.eyebrow) { color: var(--c-muted); }
-.modal.theme-medicinal .modal-info .eyebrow, .modal.theme-gourmet .modal-info .eyebrow, .modal.theme-cultivo .modal-info .eyebrow, .modal[class*="theme-"] .sci { color: var(--c-sci); }
-.modal.theme-medicinal .specs li, .modal.theme-gourmet .specs li, .modal.theme-cultivo .specs li { background: rgba(0,0,0,0.04); border-color: var(--c-line); }
-.modal.theme-medicinal .btn-ghost, .modal.theme-gourmet .btn-ghost, .modal.theme-cultivo .btn-ghost { color: var(--c-text); border-color: var(--c-line); background: transparent; }
-.modal.theme-medicinal #mBuy, .modal.theme-gourmet #mBuy, .modal.theme-cultivo #mBuy { background: var(--c-btn); color: var(--c-btn-text); animation: none; box-shadow: none; }
-.modal.theme-medicinal .modal-close, .modal.theme-gourmet .modal-close, .modal.theme-cultivo .modal-close { background: rgba(0,0,0,0.08); color: var(--c-text); }
+.modal.theme-medicinal, .modal.theme-gourmet, .modal.theme-cultivo, .modal.theme-nature { background: var(--c-bg); border-color: var(--c-line); }
+.modal.theme-medicinal .modal-info > p:not(.eyebrow), .modal.theme-gourmet .modal-info > p:not(.eyebrow), .modal.theme-cultivo .modal-info > p:not(.eyebrow), .modal.theme-nature .modal-info > p:not(.eyebrow) { color: var(--c-muted); }
+.modal.theme-medicinal .modal-info .eyebrow, .modal.theme-gourmet .modal-info .eyebrow, .modal.theme-cultivo .modal-info .eyebrow, .modal.theme-nature .modal-info .eyebrow, .modal[class*="theme-"] .sci { color: var(--c-sci); }
+.modal.theme-medicinal .specs li, .modal.theme-gourmet .specs li, .modal.theme-cultivo .specs li, .modal.theme-nature .specs li { background: rgba(0,0,0,0.04); border-color: var(--c-line); }
+.modal.theme-medicinal .btn-ghost, .modal.theme-gourmet .btn-ghost, .modal.theme-cultivo .btn-ghost, .modal.theme-nature .btn-ghost { color: var(--c-text); border-color: var(--c-line); background: transparent; }
+.modal.theme-medicinal #mBuy, .modal.theme-gourmet #mBuy, .modal.theme-cultivo #mBuy, .modal.theme-nature #mBuy { background: var(--c-btn); color: var(--c-btn-text); animation: none; box-shadow: none; }
+.modal.theme-medicinal .modal-close, .modal.theme-gourmet .modal-close, .modal.theme-cultivo .modal-close, .modal.theme-nature .modal-close { background: rgba(0,0,0,0.08); color: var(--c-text); }
 .modal-buy { flex-direction: column; align-items: flex-start; }
 @media (max-width: 760px) {
   .view3d { display: none; }
@@ -631,3 +631,27 @@ main a, main button, main input, main .card, main .chips, main .pillar, main .gr
   .trips-gallery { grid-template-rows: 180px 180px 160px; }
   .view-tabs { top: 12px; left: 12px; }
 }
+
+/* =================== v5: galería real, badges de salida =================== */
+.photo-credit { position: absolute; right: 12px; bottom: 16px; max-width: 60%; font-size: 10.5px; padding: 6px 10px; border-radius: 999px; background: rgba(0,0,0,0.5); color: rgba(255,255,255,0.9); backdrop-filter: blur(6px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.photo-thumbs { position: absolute; left: 16px; bottom: 58px; z-index: 3; display: flex; gap: 6px; }
+.photo-thumbs button { width: 52px; height: 52px; border-radius: 12px; overflow: hidden; border: 2px solid rgba(255,255,255,0.4); opacity: 0.75; transition: opacity 150ms ease, border-color 150ms ease, transform 160ms var(--ease-out); }
+.photo-thumbs button:active { transform: scale(0.95); }
+.photo-thumbs button.on { opacity: 1; border-color: #fff; }
+.photo-thumbs img { width: 100%; height: 100%; object-fit: cover; }
+.includes-box { padding: 14px 16px; border-radius: 18px; background: rgba(47,122,58,0.08); border: 1px solid var(--c-line, var(--line)); }
+.includes-box h4 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 10px; color: var(--c-sci, var(--lime)); }
+.includes-box div, .card-badges, .line-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.includes-box span { font-size: 13px; font-weight: 600; padding: 8px 12px; border-radius: 999px; background: #fff; color: #17301c; border: 1px solid rgba(23,48,28,0.12); }
+.card-badges { margin-top: 12px; }
+.card-badges span { font-size: 11.5px; font-weight: 600; padding: 5px 9px; border-radius: 999px; background: rgba(255,255,255,0.7); color: var(--c-text); border: 1px solid var(--c-line); }
+.line-badges { margin-top: 6px; }
+.line-badges span { font-size: 10.5px; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: rgba(40,183,127,0.15); color: #c8f2dc; }
+@media (max-width: 760px) { .photo-thumbs button { width: 44px; height: 44px; } .photo-credit { max-width: 52%; } }
+
+.modal.theme-nature .modal-info .sci { color: var(--c-sci); }
+.modal.theme-nature .uses { background: rgba(255,255,255,0.6); }
+/* respaldo si una foto externa no carga */
+.img-fallback { position: absolute; inset: 0; display: grid; place-items: center; background: radial-gradient(circle at 40% 35%, rgba(255,255,255,0.35), transparent 60%), linear-gradient(160deg, var(--c-bg, #1a1030), #0b0c24); }
+.img-fallback::after { content: ""; width: 34%; aspect-ratio: 1; background: url("assets/logo.svg") center / contain no-repeat; opacity: 0.6; }
+.theme-nature .img-fallback { background: linear-gradient(160deg, #cfe0bf, #8fb07a); }

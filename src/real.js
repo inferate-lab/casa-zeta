@@ -350,24 +350,46 @@ function chocolate() {
   return g;
 }
 
-/** Cuenco con Melena en polvo + fruto */
+/** Melena en polvo: cuenco de piedra con montículo fino, cuchara de madera, polvo esparcido y fruto entero */
+function powderMound(r, h, k = 0) {
+  const pts = [];
+  for (let i = 0; i <= 40; i++) { const t = i / 40; pts.push(new THREE.Vector2(Math.max(r * t, 1e-4), h * Math.pow(1 - t * t, 1.4))); }
+  const geo = new THREE.LatheGeometry(pts, 96);
+  const p = geo.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), z = p.getZ(i), y = p.getY(i);
+    const n = vnoise(x * 9 + k, y * 9, z * 9) * 0.018 + vnoise(x * 30, y * 30 + k, z * 30) * 0.006;
+    p.setY(i, y + n * (y > 0.002 ? 1 : 0));
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
 function powder() {
   const g = new THREE.Group();
-  const bowlProf = [[0.0001, 0], [0.42, 0], [0.62, 0.12], [0.78, 0.38], [0.8, 0.42], [0.74, 0.42], [0.58, 0.16], [0.0001, 0.08]].map(([x, y]) => new THREE.Vector2(x, y));
-  const bowl = new THREE.Mesh(new THREE.LatheGeometry(bowlProf, 64), phys({ color: "#e9e1d3", roughness: 0.35, clearcoat: 0.7 }));
+  const powderMat = phys({ map: speckleTexture("#d9be8a", ["#c9aa72", "#e9d6ad", "#b8995f", "#f3e6c8"], 16000, 0.9), roughness: 1, sheen: 0.6, sheenColor: new THREE.Color("#fff8e8"), sheenRoughness: 1 });
+  // cuenco de piedra color salvia
+  const bowlProf = [[0.0001, 0], [0.38, 0], [0.56, 0.08], [0.72, 0.26], [0.78, 0.4], [0.74, 0.42], [0.68, 0.3], [0.52, 0.14], [0.0001, 0.1]].map(([x, y]) => new THREE.Vector2(x, y));
+  const stone = phys({ map: speckleTexture("#8f9c86", ["#7d8a74", "#a3ae99", "#6f7b67"], 5000, 1.4), roughness: 0.75, clearcoat: 0.15 });
+  const bowl = new THREE.Mesh(new THREE.LatheGeometry(bowlProf, 96), stone);
   g.add(bowl);
-  const pile = [];
-  for (let i = 0; i <= 30; i++) { const t = i / 30; pile.push(new THREE.Vector2(Math.max(0.74 * t, 1e-4), 0.66 - 0.4 * Math.pow(t, 1.5))); }
-  const pg = new THREE.LatheGeometry(pile, 64);
-  const pp = pg.attributes.position;
-  for (let i = 0; i < pp.count; i++) pp.setY(i, pp.getY(i) + vnoise(pp.getX(i) * 8, 0, pp.getZ(i) * 8) * 0.025);
-  pg.computeVertexNormals();
-  g.add(new THREE.Mesh(pg, phys({ map: speckleTexture("#d9c49a", ["#c7af82", "#e8d9b8", "#b39a6e"], 9000, 1.2), roughness: 0.98 })));
-  const mane = lionsMane({ dried: true, spines: 1400 });
-  mane.scale.setScalar(0.55); mane.position.set(1.05, -0.05, -0.35); g.add(mane);
+  const mound = new THREE.Mesh(powderMound(0.7, 0.58, 1), powderMat); mound.position.y = 0.16; g.add(mound);
+  // cuchara de madera con polvo
+  const wood = phys({ color: "#a7743f", roughness: 0.6, clearcoat: 0.2 });
+  const spoon = new THREE.Group();
+  const bowlS = new THREE.Mesh(new THREE.SphereGeometry(0.2, 32, 16, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), phys({ color: "#a7743f", roughness: 0.6, side: THREE.DoubleSide }));
+  bowlS.scale.set(1, 0.45, 1.3); spoon.add(bowlS);
+  const fill = new THREE.Mesh(powderMound(0.2, 0.16, 4), powderMat); fill.scale.set(1, 1, 1.3); fill.position.y = -0.03; spoon.add(fill);
+  const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.05, 1.1, 16), wood); handle.rotation.x = Math.PI / 2; handle.position.z = 0.78; spoon.add(handle);
+  spoon.position.set(0.9, 0.1, 0.45); spoon.rotation.y = -1.1; spoon.rotation.x = 0.06;
+  g.add(spoon);
+  // polvo esparcido
+  const spill = new THREE.Mesh(powderMound(0.38, 0.1, 7), powderMat); spill.scale.set(1.5, 1, 0.9); spill.position.set(0.15, 0, 1.0); g.add(spill);
+  const spill2 = new THREE.Mesh(powderMound(0.16, 0.05, 9), powderMat); spill2.position.set(-0.6, 0, 0.85); g.add(spill2);
+  // fruto entero detrás
+  const mane = lionsMane({ dried: true, spines: 2200 });
+  mane.scale.setScalar(0.7); mane.position.set(-1.25, -0.08, -0.8); mane.rotation.y = 0.6; g.add(mane);
   return g;
 }
-
 
 /** Frasco de miel con hongos + cuchara de madera */
 function honey() {

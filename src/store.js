@@ -14,6 +14,30 @@ export const CONFIG = {
   FREE_SHIPPING_FROM: 0,
 };
 
+/* Fotos reales: propias, Wikimedia Commons y Unsplash (licencias libres, con crédito) */
+const OWN = (src) => ({ src, credit: "Foto Casa Zeta", own: true });
+const WM = (file, author, lic) => ({ src: `https://commons.wikimedia.org/wiki/Special:FilePath/${file}?width=1400`, credit: `Foto: ${author} · ${lic} · Wikimedia Commons` });
+const US = (id, author) => ({ src: `https://images.unsplash.com/${id}?fm=jpg&q=75&w=1400&auto=format&fit=crop`, credit: `Foto: ${author} · Unsplash` });
+const PH = {
+  frascos: OWN("assets/products/cultivo-frascos.jpg"),
+  albino: OWN("assets/products/albino-real.jpg"),
+  cub1: WM("Psilocybe_cubensis_321075552.jpg", "Erick Vélez Sánchez", "CC BY 4.0"),
+  cub2: WM("Psilocybe_cubensis_278224088.jpg", "drnancyjackson", "CC BY 4.0"),
+  cub3: WM("Psilocybe_cubensis_314113400.jpg", "Oscar A. Morales Juárez", "CC BY-SA 4.0"),
+  cubDry: US("photo-1620072404815-6cd164a4006d", "Christopher Ott"),
+  mane1: WM("Hericium_erinaceus_102127376.jpg", "Alex (iNaturalist)", "Dominio público"),
+  mane2: WM("Hericium_erinaceus_111154015.jpg", "mfeaver", "CC BY 4.0"),
+  oyster: WM("Pleurotus_ostreatus_109117645.jpg", "Ken Kneidel", "CC0"),
+  powder: US("photo-1538717207780-8fe1a3ca2516", "Graham Holtshausen"),
+  bottle: US("photo-1763668177859-0ed5669a795e", "NutraSeller Manufacturing"),
+  choco: US("photo-1622484212850-eb596d769edc", "Nature Zen"),
+  honey: US("photo-1573697610008-4c72b4e9508f", "Alexander Mils"),
+  syringe: US("photo-1746017090180-ebb14a589639", "Mina Rad"),
+  trip1: US("photo-1546638725-a6252449c6cb", "Andres F. Uran"),
+  trip2: US("photo-1772367182230-4d7f49506382", "visualsbying"),
+  trip3: US("photo-1633627340121-a624e4d44b78", "Juan Nino"),
+};
+
 /* Líneas de marca: cada una con su propia identidad visual */
 export const LINES = {
   mistica: { name: "Línea Mística", tagline: "Cepas, microdosis y chocolates", theme: "magic" },
@@ -38,58 +62,61 @@ export const CATEGORIES = {
  * Si `img` está vacío, la web genera un render 3D realista del producto.
  */
 export const PRODUCTS = [
-  { id: "kit-s", cat: "kits", name: "Kit Pequeño", tag: "Inicio", price: 120000, img: "", photos: ["assets/products/cultivo-frascos.jpg"], thumb: { seed: 1, rot: 0.5 },
+  { id: "kit-s", cat: "kits", name: "Kit Pequeño", tag: "Inicio", price: 120000, img: "", photos: [PH.frascos], thumb: { seed: 1, rot: 0.5 },
     sci: "Psilocybe cubensis", desc: "Kit de autocultivo pequeño con sustrato colonizado de Psilocybe cubensis, conocido como la forma más sencilla de ver crecer tu primer hongo en casa.",
     specs: ["1 bloque de sustrato", "Bolsa de fructificación", "Guía paso a paso"] },
-  { id: "kit-m", cat: "kits", name: "Kit Mediano", tag: "Destacado", featured: true, price: 190000, img: "", photos: ["assets/products/cultivo-frascos.jpg"], thumb: { seed: 2, rot: 0.45 },
+  { id: "kit-m", cat: "kits", name: "Kit Mediano", tag: "Destacado", featured: true, price: 190000, img: "", photos: [PH.frascos], thumb: { seed: 2, rot: 0.45 },
     sci: "Psilocybe cubensis", desc: "Kit de autocultivo mediano de Psilocybe cubensis, conocido por dar varias oleadas de cosecha con el equilibrio justo entre espacio y rendimiento.",
     specs: ["2 bloques de sustrato", "Cámara de humedad", "Atomizador", "Asesoría por WhatsApp"] },
-  { id: "kit-l", cat: "kits", name: "Kit Grande", tag: "Pro", price: 280000, img: "", photos: ["assets/products/cultivo-frascos.jpg"], thumb: { seed: 3, rot: 0.4 },
+  { id: "kit-l", cat: "kits", name: "Kit Grande", tag: "Pro", price: 280000, img: "", photos: [PH.frascos], thumb: { seed: 3, rot: 0.4 },
     sci: "Psilocybe cubensis", desc: "Kit de autocultivo grande de Psilocybe cubensis, pensado para cultivadores con experiencia que buscan cosechas abundantes y continuas.",
     specs: ["4 bloques de sustrato", "Monotub ventilado", "Higrómetro", "Asesoría prioritaria"] },
-  { id: "kit-esporas", cat: "kits", name: "Kit de esporas para autocultivo", tag: "Nuevo", price: 60000, img: "", thumb: { seed: 16, rot: 0.35 },
+  { id: "kit-esporas", cat: "kits", name: "Kit de esporas para autocultivo", tag: "Nuevo", price: 60000, img: "", photos: [PH.syringe, PH.frascos], thumb: { seed: 16, rot: 0.35 },
     sci: "Psilocybe cubensis", desc: "Kit de esporas de Psilocybe cubensis, conocido por ser el punto de partida del cultivo: incluye jeringa con esporas en solución estéril para inocular tu propio sustrato y empezar desde cero.",
     specs: ["Jeringa con esporas", "Aguja estéril", "Toallitas con alcohol", "Guía de inoculación"] },
 
-  { id: "golden-teacher", cat: "cepas", name: "Golden Teacher", tag: "Destacado", featured: true, price: 60000, img: "", thumb: { seed: 9, rot: 0.3 },
+  { id: "golden-teacher", cat: "cepas", name: "Golden Teacher", tag: "Destacado", featured: true, price: 60000, img: "", photos: [PH.cub1, PH.cub2], thumb: { seed: 9, rot: 0.3 },
     sci: "Psilocybe cubensis", desc: "Cepa Golden Teacher, conocida por sus sombreros dorados y por ser una de las variedades más populares y estables del mundo. Científicamente se le conoce como Psilocybe cubensis, variedad Golden Teacher.", specs: ["P. cubensis", "Cepa clásica", "Deshidratado"] },
-  { id: "hillbilly", cat: "cepas", name: "Hillbilly", tag: "Cepa", price: 60000, img: "", thumb: { seed: 4, rot: 0.8 },
+  { id: "hillbilly", cat: "cepas", name: "Hillbilly", tag: "Cepa", price: 60000, img: "", photos: [PH.cub2, PH.cub3], thumb: { seed: 4, rot: 0.8 },
     sci: "Psilocybe cubensis", desc: "Cepa Hillbilly, conocida por su resistencia a la contaminación y su colonización rápida. Científicamente se le conoce como Psilocybe cubensis, variedad Hillbilly.", specs: ["P. cubensis", "Deshidratado", "Empaque al vacío"] },
-  { id: "enigma", cat: "cepas", name: "Enigma", tag: "Rara", price: 75000, img: "", thumb: { seed: 5, rot: 0.2 },
+  { id: "enigma", cat: "cepas", name: "Enigma", tag: "Rara", price: 75000, img: "", photos: [PH.cubDry, PH.cub3], thumb: { seed: 5, rot: 0.2 },
     sci: "Psilocybe cubensis", desc: "Cepa Enigma, conocida por ser una mutación que no forma sombrero ni velo y crece en masas parecidas a un coral o un cerebro. Científicamente, Psilocybe cubensis, variedad Enigma.", specs: ["P. cubensis", "Mutación sin velo", "Deshidratado"] },
-  { id: "albino", cat: "cepas", name: "Albino", tag: "Cepa", price: 70000, img: "", photos: ["assets/products/albino-real.jpg"], thumb: { seed: 6, rot: 0.6 },
+  { id: "albino", cat: "cepas", name: "Albino", tag: "Cepa", price: 70000, img: "", photos: [PH.albino], thumb: { seed: 6, rot: 0.6 },
     sci: "Psilocybe cubensis", desc: "Cepa Albino, conocida por su color blanco casi translúcido, causado por la ausencia de pigmento. Científicamente se le conoce como Psilocybe cubensis, variedad albina.", specs: ["P. cubensis", "Leucístico", "Deshidratado"] },
-  { id: "blue-vuitton", cat: "cepas", name: "Blue Vuitton", tag: "Premium", price: 80000, img: "", thumb: { seed: 7, rot: 0.5 },
+  { id: "blue-vuitton", cat: "cepas", name: "Blue Vuitton", tag: "Premium", price: 80000, img: "", photos: [PH.cubDry, PH.cub1], thumb: { seed: 7, rot: 0.5 },
     sci: "Psilocybe cubensis", desc: "Cepa Blue Vuitton, conocida entre coleccionistas por su presencia llamativa y los tonos azulados que toma al manipularla. Científicamente, Psilocybe cubensis, variedad Blue Vuitton.", specs: ["P. cubensis", "Edición premium", "Deshidratado"] },
-  { id: "nutcracker", cat: "cepas", name: "Nutcracker", tag: "Cepa", price: 65000, img: "", thumb: { seed: 8, rot: 0.9 },
+  { id: "nutcracker", cat: "cepas", name: "Nutcracker", tag: "Cepa", price: 65000, img: "", photos: [PH.cub3, PH.cub1], thumb: { seed: 8, rot: 0.9 },
     sci: "Psilocybe cubensis", desc: "Cepa Nutcracker, conocida por sus cuerpos fructíferos grandes y densos, de sombrero carnoso color caramelo. Científicamente, Psilocybe cubensis, variedad Nutcracker.", specs: ["P. cubensis", "Fructificación densa", "Deshidratado"] },
 
-  { id: "caps-micro", cat: "microdosis", name: "Cápsulas de microdosis", tag: "Ritual", price: 85000, img: "", thumb: { seed: 10, rot: 0.15 },
+  { id: "caps-micro", cat: "microdosis", name: "Cápsulas de microdosis", tag: "Ritual", price: 85000, img: "", photos: [PH.bottle, PH.cubDry], thumb: { seed: 10, rot: 0.15 },
     sci: "Psilocybe cubensis", desc: "Cápsulas vegetales con hongo deshidratado y pulverizado, conocidas por ser la forma más práctica y discreta del ritual de microdosis. La psilocibina, el compuesto del hongo, se investiga hoy en ensayos clínicos para la depresión y otros tratamientos de salud mental.", specs: ["Cápsula vegetal", "Frasco sellado", "Lote trazable"],
     uses: ["Apoyo al estado de ánimo: la psilocibina se estudia en ensayos clínicos para la depresión resistente al tratamiento, con resultados positivos en fase 3", "También se investiga en ansiedad, adicciones y otros procesos terapéuticos", "Quienes hacen microdosis buscan sobre todo ánimo, enfoque y creatividad en el día a día", "La evidencia sobre microdosis específicamente aún es limitada: no reemplaza un tratamiento médico. Si tomas antidepresivos u otros medicamentos, consulta antes a un profesional"] },
-  { id: "choco", cat: "microdosis", name: "Chocolates de hongos", tag: "Destacado", featured: true, price: 45000, img: "", thumb: { seed: 11, rot: -0.5 },
+  { id: "choco", cat: "microdosis", name: "Chocolates de hongos", tag: "Destacado", featured: true, price: 45000, img: "", photos: [PH.choco], thumb: { seed: 11, rot: -0.5 },
     sci: "Psilocybe cubensis + Theobroma cacao", desc: "Chocolate de cacao colombiano con hongo, conocido por unir sabor y ritual en una barra porcionada. Elaborado con Psilocybe cubensis y cacao (Theobroma cacao).", specs: ["Cacao 70%", "Barra porcionada", "Empaque térmico"] },
-  { id: "miel", cat: "microdosis", name: "Miel de abeja con hongos", tag: "Nuevo", price: 50000, img: "", thumb: { seed: 17, rot: 0.25 },
+  { id: "miel", cat: "microdosis", name: "Miel de abeja con hongos", tag: "Nuevo", price: 50000, img: "", photos: [PH.honey], thumb: { seed: 17, rot: 0.25 },
     sci: "Psilocybe cubensis + miel de Apis mellifera", desc: "Miel de abeja pura infusionada con hongo, conocida por ser una forma suave y natural de llevar el ritual a tu día: en una cucharadita, sola, en infusiones o con frutas.",
     specs: ["Miel 100% de abeja", "Frasco de vidrio", "Incluye cuchara de madera"] },
 
-  { id: "melena-polvo", cat: "medicinales", name: "Melena de León pulverizada", tag: "Destacado", featured: true, price: 70000, img: "", thumb: { seed: 12, rot: 0.1 },
+  { id: "melena-polvo", cat: "medicinales", name: "Melena de León pulverizada", tag: "Destacado", featured: true, price: 70000, img: "", photos: [PH.powder, PH.mane1], thumb: { seed: 12, rot: 0.1 },
     sci: "Hericium erinaceus", desc: "Melena de León pulverizada, conocida por su forma de cascada de espinas blancas y usada como apoyo para la memoria, la concentración y el sistema nervioso. Se estudia por sus erinacinas y hericenonas. Científicamente, Hericium erinaceus.", specs: ["Hericium erinaceus", "Polvo fino", "100 g"],
     uses: ["Memoria y concentración: estudios en adultos con deterioro cognitivo leve observaron mejoras en la función cognitiva", "Estado de ánimo: investigaciones pequeñas sugieren apoyo en ansiedad y depresión leves", "Sistema nervioso: sus erinacinas y hericenonas se estudian por estimular el factor de crecimiento nervioso (NGF)", "Salud digestiva: se asocia con una microbiota más rica en bacterias beneficiosas", "La evidencia es prometedora pero preliminar; algunas personas reportan molestias estomacales. No reemplaza el consejo de un profesional de la salud"] },
-  { id: "melena-fruto", cat: "medicinales", name: "Melena de León fruto entero", tag: "Natural", price: 55000, img: "", thumb: { seed: 13, rot: 0.4 },
+  { id: "melena-fruto", cat: "medicinales", name: "Melena de León fruto entero", tag: "Natural", price: 55000, img: "", photos: [PH.mane1, PH.mane2], thumb: { seed: 13, rot: 0.4 },
     sci: "Hericium erinaceus", desc: "Melena de León en fruto entero deshidratado, conocida en la tradición asiática como alimento y tónico para la mente y la digestión, ideal para infusiones o cocina. Científicamente se le conoce como Hericium erinaceus.", specs: ["Hericium erinaceus", "Fruto entero", "Deshidratado"],
     uses: ["Memoria y concentración: estudios en adultos con deterioro cognitivo leve observaron mejoras en la función cognitiva", "Estado de ánimo: investigaciones pequeñas sugieren apoyo en ansiedad y depresión leves", "Sistema nervioso: sus erinacinas y hericenonas se estudian por estimular el factor de crecimiento nervioso (NGF)", "Salud digestiva: se asocia con una microbiota más rica en bacterias beneficiosas", "La evidencia es prometedora pero preliminar; algunas personas reportan molestias estomacales. No reemplaza el consejo de un profesional de la salud"] },
-  { id: "melena-caps", cat: "medicinales", name: "Cápsulas de Melena de León", tag: "Diario", price: 80000, img: "", thumb: { seed: 14, rot: 0.15 },
+  { id: "melena-caps", cat: "medicinales", name: "Cápsulas de Melena de León", tag: "Diario", price: 80000, img: "", photos: [PH.bottle, PH.mane2], thumb: { seed: 14, rot: 0.15 },
     sci: "Hericium erinaceus", desc: "Cápsulas de Melena de León, la forma más cómoda de incluir en tu rutina este hongo funcional, usado como apoyo para el enfoque, el ánimo y el sistema nervioso. Científicamente, Hericium erinaceus.", specs: ["Cápsula vegetal", "60 unidades", "Sin aditivos"],
     uses: ["Memoria y concentración: estudios en adultos con deterioro cognitivo leve observaron mejoras en la función cognitiva", "Estado de ánimo: investigaciones pequeñas sugieren apoyo en ansiedad y depresión leves", "Sistema nervioso: sus erinacinas y hericenonas se estudian por estimular el factor de crecimiento nervioso (NGF)", "Salud digestiva: se asocia con una microbiota más rica en bacterias beneficiosas", "La evidencia es prometedora pero preliminar; algunas personas reportan molestias estomacales. No reemplaza el consejo de un profesional de la salud"] },
 
-  { id: "orellanas", cat: "comestibles", name: "Orellanas", tag: "Fresco", price: 25000, img: "", thumb: { seed: 15, rot: 0.6 },
+  { id: "orellanas", cat: "comestibles", name: "Orellanas", tag: "Fresco", price: 25000, img: "", photos: [PH.oyster], thumb: { seed: 15, rot: 0.6 },
     sci: "Pleurotus ostreatus", desc: "Orellana u hongo ostra, conocida por su forma de abanico, su textura suave y su sabor delicado en la cocina. Científicamente se le conoce como Pleurotus ostreatus.", specs: ["Pleurotus ostreatus", "500 g", "Cosecha de la semana"] },
 
   { id: "salida", cat: "experiencias", name: "Salida recreativa agroecológica", tag: "Cada mes", price: 30000,
-    img: "https://images.unsplash.com/photo-1546638725-a6252449c6cb?fm=jpg&q=70&w=1200&auto=format&fit=crop",
-    sci: "Recorrido mensual cerca de Medellín", desc: "Un día para conectar con la naturaleza y conocer nuevas personas. Cada mes seleccionamos un recorrido distinto cerca de Medellín.",
-    specs: ["Microdosis", "Guía", "Círculo de la palabra", "Integración", "Refrigerio"] },
+    img: "https://images.unsplash.com/photo-1546638725-a6252449c6cb?fm=jpg&q=70&w=900&auto=format&fit=crop", photos: [PH.trip1, PH.trip2, PH.trip3],
+    sci: "Recorrido mensual · Cerca de Medellín", desc: "Un día para conectar con la naturaleza y conocer nuevas personas. Cada mes seleccionamos un recorrido distinto cerca de Medellín.",
+    includes: ["🍄 Kit de microdosis", "🧭 Guía", "🔥 Círculo de la palabra", "🤝 Integración", "🥪 Refrigerio"],
+    specs: ["1 salida al mes", "Cerca de Medellín", "Cupos limitados"],
+    howTitle: "Cómo funciona",
+    uses: ["Reservas tu cupo y te confirmamos por WhatsApp el destino, la fecha y el punto de encuentro del mes", "Caminamos con un guía por un lugar natural seleccionado para esa salida", "Compartimos un círculo de la palabra, un momento de integración y un refrigerio", "Cupos para mayores de edad"] },
 ];
 PRODUCTS.forEach((p) => { p.line = CATEGORIES[p.cat].line; p.theme = LINES[p.line].theme; });
 
@@ -108,7 +135,7 @@ const imgFor = (p) => p.img || thumbs[p.id] || "";
 
 function artHTML(p) {
   const src = imgFor(p);
-  return `<div class="art">${src ? `<img src="${src}" alt="${esc(p.name)}" loading="lazy" decoding="async"/>` : `<span class="art-ph"></span>`}</div>`;
+  return `<div class="art">${src ? `<img src="${src}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.outerHTML='<div class=&quot;img-fallback&quot;></div>'"/>` : `<span class="art-ph"></span>`}</div>`;
 }
 
 let toastTimer;
@@ -129,7 +156,7 @@ function cardHTML(p, i) {
   return `<article class="card theme-${p.theme}" data-id="${p.id}" style="--i:${i}">
     <button class="card-art" data-open="${p.id}" aria-label="Ver detalle de ${esc(p.name)}">
       <span class="tag${p.featured ? " hot" : ""}">${p.tag}</span>
-      <span class="view3d">${p.photos ? "Foto real + 3D" : p.img ? "Ver detalle" : "Ver en 3D"}</span>
+      <span class="view3d">${p.img ? "Ver detalle" : "Fotos reales + 3D"}</span>
       ${artHTML(p)}
     </button>
     <div class="card-body">
@@ -137,6 +164,7 @@ function cardHTML(p, i) {
       <h4>${p.name}</h4>
       <p class="sci">${p.sci}</p>
       <p class="desc">${p.desc}</p>
+      ${p.includes ? `<div class="card-badges">${p.includes.map((x) => `<span>${esc(x)}</span>`).join("")}</div>` : ""}
       <div class="card-foot">
         <span class="price">${money(p.price)}</span>
         <button class="add" data-add="${p.id}" aria-label="Agregar ${esc(p.name)} a la bolsa">
@@ -241,6 +269,7 @@ function renderCart() {
       <div class="line-art theme-${p.theme}">${artHTML(p)}</div>
       <div>
         <h5>${p.name}</h5><small>${money(p.price)}</small>
+        ${p.includes ? `<div class="line-badges">${p.includes.map((x) => `<span>${esc(x)}</span>`).join("")}</div>` : ""}
         <div class="qty"><button data-dec="${id}" aria-label="Quitar uno">−</button><span>${q}</span><button data-inc="${id}" aria-label="Agregar uno">+</button></div>
       </div>
       <span class="line-total">${money(p.price * q)}</span>
@@ -290,7 +319,7 @@ function checkout() {
   const city = $("#custCity").value.trim();
   const msg = [
     "¡Hola Casa Zeta! 🍄 Quiero hacer este pedido:", "",
-    ...entries.map(([id, q]) => `• ${q} × ${byId[id].name} — ${money(byId[id].price * q)}`), "",
+    ...entries.map(([id, q]) => `• ${q} × ${byId[id].name} — ${money(byId[id].price * q)}` + (byId[id].includes ? `\n   Incluye: ${byId[id].includes.map((x) => x.replace(/^\S+\s/, "")).join(", ")}` : "")), "",
     `*Total: ${money(cartTotal())}*`,
     name ? `Nombre: ${name}` : null,
     city ? `Ciudad: ${city}` : null,
@@ -302,18 +331,30 @@ function checkout() {
 
 /* ---------------- Modal: foto real + vista 3D ---------------- */
 let modalId = null, lastFocus = null, stopLive = null;
+const photosOf = (p) => (p.photos && p.photos.length ? p.photos : p.img ? [{ src: p.img, credit: "" }] : []);
 function showStage(p, mode, idx = 0) {
   const art = $("#mArt"), stage = art.querySelector(".stage");
   stopLive?.(); stopLive = null;
   stage.innerHTML = "";
   $$(".view-tabs button", art).forEach((b) => b.classList.toggle("on", b.dataset.mode === mode));
+  const thumbsBar = art.querySelector(".photo-thumbs");
+  if (thumbsBar) thumbsBar.hidden = mode === "3d";
   if (mode === "3d" && hooks.live) {
     stopLive = hooks.live(p, stage);
     stage.insertAdjacentHTML("beforeend", `<span class="drag-hint">Arrastra para girar</span>`);
-  } else {
-    const src = (p.photos && p.photos[idx]) || imgFor(p);
-    stage.innerHTML = `<img class="real-photo" src="${src}" alt="${esc(p.name)}"/>` + (p.photos ? `<span class="photo-badge">Foto real</span>` : "");
+    return;
   }
+  const list = photosOf(p), ph = list[idx] || list[0];
+  if (!ph) return;
+  stage.innerHTML = `<img class="real-photo" src="${ph.src}" alt="" referrerpolicy="no-referrer"/>
+    <span class="photo-badge">${ph.own ? "Foto real Casa Zeta" : p.cat === "experiencias" ? "Salidas Zeta" : "Foto de referencia"}</span>
+    ${ph.credit && !ph.own ? `<span class="photo-credit">${esc(ph.credit)}</span>` : ""}`;
+  $$(".photo-thumbs button", art).forEach((b, i) => b.classList.toggle("on", i === idx));
+  stage.querySelector("img").addEventListener("error", () => {
+    if (idx + 1 < list.length) showStage(p, "photo", idx + 1);
+    else if (hooks.live && !p.img) showStage(p, "3d");
+    else stage.innerHTML = `<div class="img-fallback"></div>`;
+  }, { once: true });
 }
 function openModal(id) {
   const p = byId[id];
@@ -321,10 +362,17 @@ function openModal(id) {
   const art = $("#mArt");
   art.className = `modal-art theme-${p.theme}`;
   $("#modal .modal").className = `modal theme-${p.theme}`;
-  const hasPhoto = !!(p.photos?.length || p.img);
+  const list = photosOf(p);
+  const hasPhoto = list.length > 0;
   const can3d = !!hooks.live && !p.img;
-  art.innerHTML = `<div class="stage"></div>` + (hasPhoto && can3d ? `<div class="view-tabs"><button data-mode="photo" type="button">Foto real</button><button data-mode="3d" type="button">Ver en 3D</button></div>` : "");
+  art.innerHTML = `<div class="stage"></div>`
+    + (hasPhoto && can3d ? `<div class="view-tabs"><button data-mode="photo" type="button">Foto real</button><button data-mode="3d" type="button">Ver en 3D</button></div>` : "")
+    + (list.length > 1 ? `<div class="photo-thumbs">${list.map((ph, i) => `<button type="button" aria-label="Foto ${i + 1}"><img src="${ph.src}" alt="" referrerpolicy="no-referrer"/></button>`).join("")}</div>` : "");
   $$(".view-tabs button", art).forEach((b) => b.addEventListener("click", () => showStage(p, b.dataset.mode)));
+  $$(".photo-thumbs button", art).forEach((b, i) => b.addEventListener("click", () => showStage(p, "photo", i)));
+  const inc = $("#mIncludes");
+  inc.hidden = !p.includes;
+  inc.querySelector("div").innerHTML = (p.includes || []).map((x) => `<span>${esc(x)}</span>`).join("");
   $("#mLine").textContent = `${LINES[p.line].name} · ${CATEGORIES[p.cat].name}`;
   $("#mTitle").textContent = p.name;
   $("#mSci").textContent = p.sci;
@@ -332,6 +380,7 @@ function openModal(id) {
   $("#mSpecs").innerHTML = p.specs.map((s) => `<li>${esc(s)}</li>`).join("");
   const uses = $("#mUses");
   uses.hidden = !p.uses;
+  uses.querySelector("h4").textContent = p.howTitle || "Para qué se usa";
   uses.querySelector("ul").innerHTML = (p.uses || []).map((u) => `<li>${esc(u)}</li>`).join("");
   $("#mPrice").textContent = money(p.price);
   $("#modal").hidden = false;
