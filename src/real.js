@@ -1,0 +1,528 @@
+/* ============ Casa Zeta — renders realistas de producto (PBR) ============ */
+import * as THREE from "three";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+
+/* ---------------- Utilidades ---------------- */
+let seedState = 1;
+const rand = () => { seedState = (seedState * 16807) % 2147483647; return (seedState - 1) / 2147483646; };
+const setSeed = (s) => { seedState = Math.floor(Math.abs(s) * 9973) % 2147483646 + 1; };
+const lerp = (a, b, t) => a + (b - a) * t;
+
+// ruido de valor 3D para deformar geometría
+function hash(x, y, z) { const s = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return s - Math.floor(s); }
+function vnoise(x, y, z) {
+  const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z);
+  const xf = x - xi, yf = y - yi, zf = z - zi;
+  const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf), w = zf * zf * (3 - 2 * zf);
+  let r = 0;
+  for (let dx = 0; dx < 2; dx++) for (let dy = 0; dy < 2; dy++) for (let dz = 0; dz < 2; dz++) {
+    r += hash(xi + dx, yi + dy, zi + dz) * (dx ? u : 1 - u) * (dy ? v : 1 - v) * (dz ? w : 1 - w);
+  }
+  return r * 2 - 1;
+}
+
+function canvasTex(w, h, draw, { repeat = false, srgb = true } = {}) {
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  const g = c.getContext("2d");
+  draw(g, w, h);
+  const t = new THREE.CanvasTexture(c);
+  if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+  if (repeat) t.wrapS = THREE.RepeatWrapping;
+  t.anisotropy = 4;
+  return t;
+}
+
+/* ---------------- Texturas procedurales ---------------- */
+// sombrero: v=0 centro → v=1 borde; fibras radiales a lo largo de u
+function capTexture(c0, c1, c2) {
+  return canvasTex(512, 256, (g, w, h) => {
+    const gr = g.createLinearGradient(0, 0, 0, h);
+    gr.addColorStop(0, c0); gr.addColorStop(0.55, c1); gr.addColorStop(1, c2);
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 900; i++) {
+      const x = rand() * w, y0 = rand() * h * 0.4, len = h * (0.3 + rand() * 0.7);
+      g.strokeStyle = rand() > 0.5 ? `rgba(255,240,210,${0.05 + rand() * 0.08})` : `rgba(60,30,10,${0.04 + rand() * 0.07})`;
+      g.lineWidth = 0.6 + rand() * 1.4;
+      g.beginPath(); g.moveTo(x, y0); g.lineTo(x + (rand() - 0.5) * 6, y0 + len); g.stroke();
+    }
+    for (let i = 0; i < 2500; i++) { g.fillStyle = `rgba(${rand() > 0.5 ? "255,255,255" : "40,20,5"},${rand() * 0.05})`; g.fillRect(rand() * w, rand() * h, 2, 2); }
+  }, { repeat: true });
+}
+function gillTexture(c0, c1) {
+  return canvasTex(1024, 64, (g, w, h) => {
+    g.fillStyle = c0; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 220; i++) { const x = (i / 220) * w; g.fillStyle = c1; g.globalAlpha = 0.55 + rand() * 0.45; g.fillRect(x, 0, 1.6 + rand() * 1.5, h); }
+    g.globalAlpha = 1;
+  }, { repeat: true });
+}
+// tallo: v=0 base → v=1 arriba; moretón azul en la base (típico de P. cubensis)
+function stemTexture(base, bruise, bruiseAmt = 0.5) {
+  return canvasTex(256, 512, (g, w, h) => {
+    g.fillStyle = base; g.fillRect(0, 0, w, h);
+    if (bruiseAmt > 0) {
+      const gr = g.createLinearGradient(0, h, 0, 0);
+      gr.addColorStop(0, bruise); gr.addColorStop(0.22 * bruiseAmt + 0.05, "rgba(0,0,0,0)");
+      g.globalAlpha = 0.85; g.fillStyle = gr; g.fillRect(0, 0, w, h); g.globalAlpha = 1;
+    }
+    for (let i = 0; i < 500; i++) {
+      const x = rand() * w;
+      g.strokeStyle = `rgba(${rand() > 0.6 ? "120,100,80" : "255,255,255"},${0.05 + rand() * 0.08})`;
+      g.lineWidth = 0.5 + rand();
+      g.beginPath(); g.moveTo(x, rand() * h); g.lineTo(x + (rand() - 0.5) * 4, rand() * h); g.stroke();
+    }
+  }, { repeat: true });
+}
+function speckleTexture(base, dots, n = 4000, size = 2) {
+  return canvasTex(512, 512, (g, w, h) => {
+    g.fillStyle = base; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < n; i++) { g.fillStyle = dots[Math.floor(rand() * dots.length)]; g.globalAlpha = 0.25 + rand() * 0.6; g.beginPath(); g.arc(rand() * w, rand() * h, rand() * size + 0.4, 0, 7); g.fill(); }
+    g.globalAlpha = 1;
+  }, { repeat: true });
+}
+function labelTexture({ bg, fg, accent, title, sub, w = 1024, h = 360, dark = true }) {
+  return canvasTex(w, h, (g) => {
+    g.fillStyle = bg; g.fillRect(0, 0, w, h);
+    if (accent) { const gr = g.createLinearGradient(0, 0, w, 0); accent.forEach((c, i) => gr.addColorStop(i / (accent.length - 1), c)); g.fillStyle = gr; g.fillRect(0, h - 26, w, 26); g.fillRect(0, 0, w, 10); }
+    g.fillStyle = fg; g.textAlign = "center";
+    g.font = "900 34px Unbounded, 'Arial Black', sans-serif"; g.fillText("CASA ZETA", w / 2, 90);
+    g.font = "700 54px Unbounded, 'Arial Black', sans-serif"; g.fillText(title, w / 2, 190);
+    g.globalAlpha = 0.75; g.font = "500 30px Inter, Arial, sans-serif"; g.fillText(sub, w / 2, 260); g.globalAlpha = 1;
+    if (!dark) { g.strokeStyle = fg; g.globalAlpha = 0.2; g.strokeRect(14, 22, w - 28, h - 60); g.globalAlpha = 1; }
+  });
+}
+
+/* ---------------- Modelos ---------------- */
+const phys = (o) => new THREE.MeshPhysicalMaterial({ roughness: 0.6, metalness: 0, ...o });
+
+/** Psilocybe cubensis (y variedades): sombrero con umbo, laminillas, anillo y tallo fibroso */
+function cubensis(o = {}) {
+  const capR = o.capR ?? 0.62, capH = o.capH ?? 0.42, stemH = o.stemH ?? 1.5, stemR = o.stemR ?? 0.085;
+  const umbo = o.umbo ?? 0.08, seg = 96, res = 48;
+  const g = new THREE.Group();
+
+  // sombrero (de centro a borde)
+  const top = [];
+  for (let i = 0; i <= res; i++) {
+    const t = i / res, th = t * Math.PI * 0.5;
+    const x = capR * Math.sin(th);
+    const y = capH * Math.pow(Math.cos(th), 1.15) + umbo * Math.exp(-Math.pow((x / capR) * 3.2, 2)) - 0.03 * Math.pow(t, 6);
+    top.push(new THREE.Vector2(Math.max(x, 1e-4), y));
+  }
+  const capGeo = new THREE.LatheGeometry(top, seg);
+  // ondulación orgánica del borde
+  const pos = capGeo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i), r = Math.hypot(x, z) / capR;
+    const n = vnoise(x * 4 + o.seed, y * 4, z * 4 + o.seed) * 0.03 * r * r;
+    pos.setY(i, y + n - 0.015 * Math.sin(Math.atan2(z, x) * 7 + (o.seed || 0)) * r * r * r);
+  }
+  capGeo.computeVertexNormals();
+  const capMat = phys({ map: capTexture(o.c0 ?? "#7a4a1e", o.c1 ?? "#b9773a", o.c2 ?? "#e6c79a"), roughness: o.capRough ?? 0.5, clearcoat: o.clearcoat ?? 0.18, clearcoatRoughness: 0.55, side: THREE.DoubleSide });
+  const cap = new THREE.Mesh(capGeo, capMat);
+
+  // laminillas (de borde a tallo)
+  const under = [];
+  for (let i = 0; i <= 24; i++) {
+    const t = i / 24;
+    under.push(new THREE.Vector2(lerp(capR * 0.985, stemR * 1.05, t), lerp(-0.025, 0.11, Math.pow(t, 0.7)) + Math.sin(t * Math.PI) * 0.035));
+  }
+  const gillMat = phys({ map: gillTexture(o.g0 ?? "#3d2f35", o.g1 ?? "#1d1519"), roughness: 0.85, side: THREE.DoubleSide });
+  const gills = new THREE.Mesh(new THREE.LatheGeometry(under, seg), gillMat);
+  const capGroup = new THREE.Group();
+  capGroup.add(cap, gills);
+  capGroup.position.y = stemH - 0.06;
+  capGroup.rotation.set((rand() - 0.5) * 0.25, rand() * 6, (rand() - 0.5) * 0.25);
+  g.add(capGroup);
+
+  // tallo con curva natural
+  const prof = [];
+  for (let i = 0; i <= 40; i++) {
+    const t = i / 40;
+    const r = stemR * (1.25 - 0.35 * t) + 0.03 * Math.exp(-Math.pow((t - 0.03) / 0.06, 2)) + 0.004 * Math.sin(t * 23);
+    prof.push(new THREE.Vector2(i === 0 ? 1e-4 : r, t * stemH));
+  }
+  const stemGeo = new THREE.LatheGeometry(prof, 48);
+  const bend = o.bend ?? (rand() - 0.5) * 0.35;
+  const sp = stemGeo.attributes.position;
+  for (let i = 0; i < sp.count; i++) { const y = sp.getY(i) / stemH; sp.setX(i, sp.getX(i) + Math.sin(y * Math.PI * 0.9) * bend * 0.3); }
+  stemGeo.computeVertexNormals();
+  const stemMat = phys({ map: stemTexture(o.stem ?? "#eee6d6", o.bruise ?? "#3f6fa8", o.bruiseAmt ?? 0.6), roughness: 0.78, sheen: 0.25, sheenColor: new THREE.Color("#ffffff") });
+  g.add(new THREE.Mesh(stemGeo, stemMat));
+  capGroup.position.x += Math.sin(Math.PI * 0.9) * bend * 0.3;
+
+  // anillo (velo parcial) teñido de esporas
+  if (o.ring !== false) {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(stemR * 1.08, 0.018, 8, 40), phys({ color: o.ringColor ?? "#2a1f26", roughness: 0.9 }));
+    ring.rotation.x = Math.PI / 2; ring.position.set(Math.sin(0.78 * Math.PI * 0.9) * bend * 0.3, stemH * 0.78, 0);
+    g.add(ring);
+  }
+  return g;
+}
+
+/** racimo de varios cuerpos fructíferos */
+function cluster(make, n, spread = 0.95, o = {}) {
+  const g = new THREE.Group();
+  for (let i = 0; i < n; i++) {
+    const s = i === 0 ? 1 : 0.62 + rand() * 0.3;
+    const m = make({ ...o, seed: (o.seed || 0) + i * 7.3, capR: (o.capR ?? 0.62) * s, capH: (o.capH ?? 0.42) * s, stemH: (o.stemH ?? 1.5) * (i === 0 ? 1 : 0.6 + rand() * 0.35), stemR: (o.stemR ?? 0.085) * (0.8 + s * 0.2) });
+    const a = (i / Math.max(1, n - 1)) * Math.PI * 1.6 - 0.3 + rand() * 0.4;
+    const r = i === 0 ? 0 : spread * (0.5 + rand() * 0.5);
+    m.position.set(Math.cos(a) * r, 0, Math.sin(a) * r * 0.75 - (i ? 0.15 : 0));
+    m.rotation.set((rand() - 0.5) * 0.3 + Math.sin(a) * 0.12 * (i ? 1 : 0), rand() * 6, -Math.cos(a) * 0.2 * (i ? 1 : 0));
+    g.add(m);
+  }
+  return g;
+}
+
+/** Enigma: masa coralina sin sombrero */
+function enigma(o = {}) {
+  const g = new THREE.Group();
+  const mat = phys({ map: speckleTexture("#ddd4c2", ["#b9ad96", "#7f98bd", "#efe9dc", "#a58e6c"], 5000, 3), roughness: 0.6, clearcoat: 0.1 });
+  const blobs = [[0, 0.5, 0, 0.55], [0.45, 0.35, 0.1, 0.4], [-0.42, 0.4, -0.05, 0.42], [0.1, 0.95, 0.05, 0.42], [0.2, 0.2, 0.4, 0.3], [-0.2, 0.22, 0.38, 0.3], [-0.05, 1.3, 0, 0.3], [0.38, 0.8, -0.12, 0.3]];
+  blobs.forEach(([x, y, z, r], k) => {
+    const geo = new THREE.IcosahedronGeometry(r, 5);
+    const p = geo.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const v = new THREE.Vector3(p.getX(i), p.getY(i), p.getZ(i));
+      const n = vnoise(v.x * 6 + k, v.y * 6, v.z * 6) * 0.13 + vnoise(v.x * 14, v.y * 14 + k, v.z * 14) * 0.04;
+      v.multiplyScalar(1 + n);
+      p.setXYZ(i, v.x, v.y, v.z);
+    }
+    geo.computeVertexNormals();
+    const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); g.add(m);
+  });
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.38, 0.3, 32), mat); base.position.y = 0.1; g.add(base);
+  return g;
+}
+
+/** Melena de León (Hericium erinaceus): masa blanca con espinas colgantes */
+function lionsMane(o = {}) {
+  const g = new THREE.Group();
+  const tint = o.dried ? "#dcc89c" : "#efe6d2";
+  const mat = phys({ color: tint, roughness: 0.9, sheen: 0.35, sheenColor: new THREE.Color("#ffffff"), sheenRoughness: 0.7 });
+  const core = new THREE.IcosahedronGeometry(0.75, 5);
+  const p = core.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const v = new THREE.Vector3(p.getX(i), p.getY(i), p.getZ(i));
+    v.multiplyScalar(1 + vnoise(v.x * 3 + 2, v.y * 3, v.z * 3) * 0.12);
+    v.y *= 0.78;
+    p.setXYZ(i, v.x, v.y, v.z);
+  }
+  core.computeVertexNormals();
+  const coreMesh = new THREE.Mesh(core, mat); coreMesh.position.y = 1.0; g.add(coreMesh);
+
+  // espinas: densas y finas, largas abajo y cortas arriba (como la melena real)
+  const N = o.spines ?? 2600;
+  const cone = new THREE.ConeGeometry(0.016, 1, 4, 1, true);
+  cone.rotateX(Math.PI);
+  cone.translate(0, -0.5, 0);
+  const inst = new THREE.InstancedMesh(cone, mat, N);
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), down = new THREE.Vector3(0, -1, 0), dir = new THREE.Vector3(), pos = new THREE.Vector3(), sc = new THREE.Vector3();
+  for (let i = 0; i < N; i++) {
+    // punto aleatorio en la superficie del núcleo
+    const z = rand() * 2 - 1, th = rand() * Math.PI * 2, rr = Math.sqrt(1 - z * z);
+    const nrm = new THREE.Vector3(Math.cos(th) * rr, z, Math.sin(th) * rr);
+    const k = 1 + vnoise(nrm.x * 3 + 2, nrm.y * 3, nrm.z * 3) * 0.12;
+    pos.set(nrm.x * 0.75 * k, nrm.y * 0.75 * k * 0.78 + 1.0, nrm.z * 0.75 * k);
+    const low = (1 - z) / 2; // 0 arriba, 1 abajo
+    dir.copy(nrm).lerp(down, 0.35 + low * 0.6).normalize();
+    q.setFromUnitVectors(down, dir);
+    const len = 0.06 + Math.pow(low, 1.6) * (0.45 + rand() * 0.35) + rand() * 0.05;
+    sc.set(0.8 + rand() * 0.8, len, 0.8 + rand() * 0.8);
+    m4.compose(pos.clone().addScaledVector(nrm, -0.02), q, sc);
+    inst.setMatrixAt(i, m4);
+  }
+  g.add(inst);
+  return g;
+}
+
+/** Orellana (Pleurotus ostreatus): sombreros en abanico con tallo lateral */
+function oyster(o = {}) {
+  const g = new THREE.Group();
+  const capMat = phys({ map: capTexture("#4f4a44", "#7d776d", "#b7ae9f"), roughness: 0.6, clearcoat: 0.1, side: THREE.DoubleSide });
+  const gillMat = phys({ map: gillTexture("#e7dfd0", "#bdb2a0"), roughness: 0.85, side: THREE.DoubleSide });
+  const stemMat = phys({ color: "#e2dacb", roughness: 0.85 });
+  const caps = [[0, 0.9, 0, 1, 0], [0.15, 0.55, 0.25, 0.75, 1.9], [-0.2, 0.35, -0.1, 0.65, -2.1], [0.05, 1.2, -0.2, 0.55, 3.0]];
+  caps.forEach(([x, y, z, s, rot], k) => {
+    const R = 0.75 * s, prof = [], under = [];
+    for (let i = 0; i <= 30; i++) { const t = i / 30; prof.push(new THREE.Vector2(Math.max(R * t, 1e-4), 0.12 * s * (1 - t * t) - 0.08 * s * t + 0.02 * s * Math.sin(t * 3))); }
+    for (let i = 0; i <= 20; i++) { const t = i / 20; under.push(new THREE.Vector2(Math.max(R * (1 - t), 1e-4), -0.08 * s * (1 - t) + 0.02 * s * Math.sin((1 - t) * 3) - 0.05 * s * t)); }
+    const mk = (pts, mat) => {
+      const geo = new THREE.LatheGeometry(pts, 64);
+      const p = geo.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        const px = p.getX(i), pz = p.getZ(i), a = Math.atan2(pz, px), r = Math.hypot(px, pz) / R;
+        p.setY(i, p.getY(i) + Math.sin(a * 5 + k) * 0.05 * s * r * r);
+        p.setX(i, px * (1 + 0.15 * Math.cos(a)));
+        p.setZ(i, pz * 0.85);
+      }
+      geo.computeVertexNormals();
+      return new THREE.Mesh(geo, mat);
+    };
+    const c = new THREE.Group();
+    c.add(mk(prof, capMat), mk(under, gillMat));
+    // el tallo sale del borde interior
+    c.position.set(x + R * 0.45, y, z);
+    c.rotation.set(0.25, rot, -0.35);
+    const sg = new THREE.Group(); sg.add(c); g.add(sg);
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.07 * s, 0.1 * s, y + 0.1, 16), stemMat);
+    stem.position.set(x * 0.6, (y + 0.1) / 2 - 0.05, z * 0.6); stem.rotation.z = -0.25;
+    g.add(stem);
+  });
+  return g;
+}
+
+/** Bloque de sustrato con hongos (kit de autocultivo) */
+function kit(size = "m") {
+  const dims = { s: [1.2, 1.0, 0.9, 3], m: [1.6, 1.1, 1.05, 5], l: [2.1, 1.2, 1.25, 8] }[size];
+  const [w, h, d, n] = dims;
+  const g = new THREE.Group();
+  const myc = speckleTexture("#ebe4d6", ["#d9cdb6", "#b49a74", "#ffffff", "#8c7253"], 6000, 2.2);
+  const block = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 4, 0.12), phys({ map: myc, roughness: 0.92, sheen: 0.6, sheenColor: new THREE.Color("#ffffff") }));
+  block.position.y = h / 2; g.add(block);
+  // etiqueta de marca
+  const lbl = labelTexture({ bg: "#141743", fg: "#ffffff", accent: ["#EF3702", "#E4030C", "#28B77F", "#D1DA77"], title: `KIT ${size.toUpperCase()}`, sub: "Autocultivo · P. cubensis" });
+  const label = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.72, w * 0.72 * 0.35), phys({ map: lbl, roughness: 0.5 }));
+  label.position.set(0, h * 0.42, d / 2 + 0.003); g.add(label);
+  // hongos brotando
+  for (let i = 0; i < n; i++) {
+    const s = 0.35 + rand() * 0.25;
+    const m = cubensis({ seed: i * 3.7, capR: 0.62 * s * 1.5, capH: 0.42 * s * 1.5, stemH: 1.4 * s * (0.8 + rand() * 0.6), stemR: 0.085 * s * 1.6, umbo: 0.05 * s });
+    m.position.set((rand() - 0.5) * w * 0.7, h - 0.02, (rand() - 0.5) * d * 0.55);
+    m.rotation.set((rand() - 0.5) * 0.35, rand() * 6, (rand() - 0.5) * 0.35);
+    g.add(m);
+  }
+  return g;
+}
+
+/** Frasco de cápsulas */
+function capsuleCapsules(colA, colB, n = 4) {
+  const g = new THREE.Group();
+  for (let i = 0; i < n; i++) {
+    const geo = new THREE.CapsuleGeometry(0.075, 0.2, 8, 16);
+    const cols = []; const p = geo.attributes.position; const a = new THREE.Color(colA), b = new THREE.Color(colB);
+    for (let k = 0; k < p.count; k++) { const c = p.getY(k) > 0 ? a : b; cols.push(c.r, c.g, c.b); }
+    geo.setAttribute("color", new THREE.Float32BufferAttribute(cols, 3));
+    const m = new THREE.Mesh(geo, phys({ vertexColors: true, roughness: 0.25, clearcoat: 0.8 }));
+    m.rotation.set(Math.PI / 2, 0, rand() * 6);
+    m.position.set(0.55 + (rand() - 0.2) * 0.8, 0.075, 0.45 + rand() * 0.45);
+    g.add(m);
+  }
+  return g;
+}
+function bottle({ glass = "#5a2a08", capColor = "#141414", label, capsA, capsB, plastic = false }) {
+  const g = new THREE.Group();
+  const prof = [[0.0001, 0], [0.42, 0], [0.45, 0.05], [0.45, 1.0], [0.38, 1.13], [0.22, 1.2], [0.22, 1.3]].map(([x, y]) => new THREE.Vector2(x, y));
+  const body = new THREE.Mesh(new THREE.LatheGeometry(prof, 64), plastic
+    ? phys({ color: glass, roughness: 0.35, clearcoat: 0.4 })
+    : phys({ color: glass, roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.05, ior: 1.5, specularIntensity: 1 }));
+  g.add(body);
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.24, 48), phys({ color: capColor, roughness: 0.45 }));
+  cap.position.y = 1.36; g.add(cap);
+  const lab = new THREE.Mesh(new THREE.CylinderGeometry(0.455, 0.455, 0.56, 64, 1, true, -Math.PI * 0.55, Math.PI * 1.1), phys({ map: label, roughness: 0.55, side: THREE.DoubleSide }));
+  lab.position.y = 0.55; lab.rotation.y = 0; g.add(lab);
+  g.add(capsuleCapsules(capsA, capsB));
+  return g;
+}
+
+/** Barra de chocolate con empaque */
+function chocolate() {
+  const g = new THREE.Group();
+  const choc = phys({ color: "#3a1e12", roughness: 0.32, clearcoat: 0.6, clearcoatRoughness: 0.3 });
+  const base = new THREE.Mesh(new RoundedBoxGeometry(2.0, 0.1, 1.1, 2, 0.03), choc); base.position.y = 0.05; g.add(base);
+  for (let x = 0; x < 6; x++) for (let z = 0; z < 3; z++) {
+    if (x > 3) continue; // parte cubierta por el empaque
+    const sq = new THREE.Mesh(new RoundedBoxGeometry(0.29, 0.08, 0.31, 2, 0.03), choc);
+    sq.position.set(-0.84 + x * 0.33, 0.13, -0.35 + z * 0.35); g.add(sq);
+  }
+  const lbl = labelTexture({ bg: "#141743", fg: "#ffffff", accent: ["#EF3702", "#ff1a8c", "#8a00ff", "#00d5ff"], title: "CHOCOLATE", sub: "Cacao 70% con hongos", w: 1024, h: 560 });
+  const wrap = new THREE.Mesh(new RoundedBoxGeometry(0.78, 0.26, 1.18, 3, 0.05), [
+    phys({ color: "#141743", roughness: 0.4 }), phys({ color: "#141743", roughness: 0.4 }),
+    phys({ map: lbl, roughness: 0.4 }), phys({ color: "#141743", roughness: 0.4 }),
+    phys({ color: "#141743", roughness: 0.4 }), phys({ color: "#141743", roughness: 0.4 }),
+  ]);
+  wrap.position.set(0.66, 0.12, 0); g.add(wrap);
+  // una onza suelta
+  const piece = new THREE.Mesh(new RoundedBoxGeometry(0.29, 0.16, 0.31, 2, 0.03), choc);
+  piece.position.set(-0.6, 0.08, 0.95); piece.rotation.y = 0.5; g.add(piece);
+  g.rotation.x = 0.0;
+  return g;
+}
+
+/** Cuenco con Melena en polvo + fruto */
+function powder() {
+  const g = new THREE.Group();
+  const bowlProf = [[0.0001, 0], [0.42, 0], [0.62, 0.12], [0.78, 0.38], [0.8, 0.42], [0.74, 0.42], [0.58, 0.16], [0.0001, 0.08]].map(([x, y]) => new THREE.Vector2(x, y));
+  const bowl = new THREE.Mesh(new THREE.LatheGeometry(bowlProf, 64), phys({ color: "#e9e1d3", roughness: 0.35, clearcoat: 0.7 }));
+  g.add(bowl);
+  const pile = [];
+  for (let i = 0; i <= 30; i++) { const t = i / 30; pile.push(new THREE.Vector2(Math.max(0.74 * t, 1e-4), 0.66 - 0.4 * Math.pow(t, 1.5))); }
+  const pg = new THREE.LatheGeometry(pile, 64);
+  const pp = pg.attributes.position;
+  for (let i = 0; i < pp.count; i++) pp.setY(i, pp.getY(i) + vnoise(pp.getX(i) * 8, 0, pp.getZ(i) * 8) * 0.025);
+  pg.computeVertexNormals();
+  g.add(new THREE.Mesh(pg, phys({ map: speckleTexture("#d9c49a", ["#c7af82", "#e8d9b8", "#b39a6e"], 9000, 1.2), roughness: 0.98 })));
+  const mane = lionsMane({ dried: true, spines: 1400 });
+  mane.scale.setScalar(0.55); mane.position.set(1.05, -0.05, -0.35); g.add(mane);
+  return g;
+}
+
+/* ---------------- Fondos por línea de marca ---------------- */
+const THEMES = {
+  magic: { bg: ["#2b1050", "#0b0618"], rim: [0xff1a8c, 0x00d5ff], key: 1.3, ground: 0.55 },
+  medicinal: { bg: ["#fbf8f1", "#dfe5d3"], rim: [0xffffff, 0xd9e7c9], key: 1.5, ground: 0.3 },
+  gourmet: { bg: ["#f8ecdc", "#e2c6a2"], rim: [0xfff1dc, 0xffd7a8], key: 1.5, ground: 0.32 },
+  cultivo: { bg: ["#f1f8f4", "#c9e4d8"], rim: [0xffffff, 0xc8f0de], key: 1.5, ground: 0.3 },
+};
+function bgTexture(theme) {
+  const [a, b] = THEMES[theme].bg;
+  return canvasTex(512, 512, (g, w, h) => {
+    const gr = g.createRadialGradient(w * 0.5, h * 0.42, 10, w * 0.5, h * 0.5, w * 0.75);
+    gr.addColorStop(0, a); gr.addColorStop(1, b);
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  });
+}
+function shadowTexture() {
+  return canvasTex(256, 256, (g, w, h) => {
+    const gr = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
+    gr.addColorStop(0, "rgba(0,0,0,0.7)"); gr.addColorStop(0.5, "rgba(0,0,0,0.25)"); gr.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  }, { srgb: false });
+}
+
+/* ---------------- Constructor de modelos por producto ---------------- */
+const CUBENSIS = {
+  "golden-teacher": { c0: "#8a5418", c1: "#c98d3c", c2: "#efd4a2", n: 3 },
+  hillbilly: { c0: "#93623a", c1: "#c79a68", c2: "#ead6b8", n: 4, capR: 0.56 },
+  nutcracker: { c0: "#5e3416", c1: "#9a5a28", c2: "#d6a872", n: 3, capR: 0.75, capH: 0.48, stemR: 0.11 },
+  "blue-vuitton": { c0: "#6d6a78", c1: "#a7a3ad", c2: "#dfe3ea", n: 3, bruise: "#2f5fb4", bruiseAmt: 1, stem: "#e3e8f0" },
+  albino: { c0: "#e9e4da", c1: "#f3efe8", c2: "#fbfaf6", n: 3, stem: "#fbf9f4", bruiseAmt: 0.25, g0: "#d9d2c6", g1: "#bfb6a8", ringColor: "#cfc7b8", capR: 0.55, stemH: 1.65 },
+};
+
+export function buildModel(p) {
+  setSeed((p.thumb?.seed ?? 1) + 0.37);
+  const id = p.id;
+  if (CUBENSIS[id]) { const o = CUBENSIS[id]; return cluster(cubensis, o.n, 0.95, { ...o, seed: p.thumb.seed }); }
+  switch (id) {
+    case "enigma": return enigma();
+    case "kit-s": return kit("s");
+    case "kit-m": return kit("m");
+    case "kit-l": return kit("l");
+    case "caps-micro": return bottle({ glass: "#4a1d06", capColor: "#111", capsA: "#8a00ff", capsB: "#f3efff", label: labelTexture({ bg: "#141743", fg: "#ffffff", accent: ["#8a00ff", "#ff1a8c", "#EF3702"], title: "MICRODOSIS", sub: "Cápsulas · P. cubensis" }) });
+    case "choco": return chocolate();
+    case "melena-polvo": return powder();
+    case "melena-fruto": { const g = new THREE.Group(); const a = lionsMane({ dried: true }); g.add(a); const b = lionsMane({ dried: true, spines: 1400 }); b.scale.setScalar(0.55); b.position.set(1.0, 0, 0.35); g.add(b); return g; }
+    case "melena-caps": return bottle({ glass: "#f6f3ec", plastic: true, capColor: "#75994B", capsA: "#e8dcc0", capsB: "#f7f3ea", label: labelTexture({ bg: "#f4f1e8", fg: "#2f4a2a", accent: ["#75994B", "#D1DA77", "#28B77F"], title: "MELENA DE LEÓN", sub: "Hericium erinaceus · 60 cápsulas", dark: false }) });
+    case "orellanas": return oyster();
+    default: return cubensis({ seed: 1 });
+  }
+}
+
+/* ---------------- Estudio fotográfico ---------------- */
+export function createStudio(size = 640) {
+  const canvas = document.createElement("canvas");
+  const r = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, alpha: false });
+  r.setPixelRatio(1);
+  r.setSize(size, size, false);
+  r.toneMapping = THREE.ACESFilmicToneMapping;
+  r.toneMappingExposure = 0.78;
+  r.outputColorSpace = THREE.SRGBColorSpace;
+
+  const scene = new THREE.Scene();
+  const pmrem = new THREE.PMREMGenerator(r);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.5;
+  const cam = new THREE.PerspectiveCamera(28, 1, 0.1, 100);
+
+  const key = new THREE.DirectionalLight(0xffffff, 2); key.position.set(3, 5, 4); scene.add(key);
+  const rimA = new THREE.DirectionalLight(0xffffff, 1.2); rimA.position.set(-4, 2, -3); scene.add(rimA);
+  const rimB = new THREE.DirectionalLight(0xffffff, 0.8); rimB.position.set(4, 1, -4); scene.add(rimB);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x3a3a3a, 0.25));
+
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: shadowTexture(), transparent: true, depthWrite: false }));
+  shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.002; scene.add(shadow);
+
+  const bgs = {};
+  let model = null;
+  const box = new THREE.Box3(), center = new THREE.Vector3(), dims = new THREE.Vector3();
+
+  function setTheme(theme) {
+    const t = THEMES[theme] || THEMES.magic;
+    scene.background = bgs[theme] || (bgs[theme] = bgTexture(theme));
+    key.intensity = t.key;
+    rimA.color.setHex(t.rim[0]); rimB.color.setHex(t.rim[1]);
+    rimA.intensity = theme === "magic" ? 2.6 : 1.0;
+    rimB.intensity = theme === "magic" ? 2.2 : 0.8;
+    shadow.material.opacity = t.ground;
+  }
+
+  function frame(m, aspect = 1) {
+    box.setFromObject(m); box.getCenter(center); box.getSize(dims);
+    const radius = Math.max(dims.x, dims.y * 1.05, dims.z) * 0.62;
+    const dist = radius / Math.sin((cam.fov * Math.PI / 180) / 2) * (aspect < 1 ? 1.25 / aspect : 1.05);
+    cam.aspect = aspect; cam.updateProjectionMatrix();
+    cam.position.set(center.x + dist * 0.22, center.y + dist * 0.42, center.z + dist * 0.9);
+    cam.lookAt(center.x, center.y * 0.92, center.z);
+    shadow.scale.set(Math.max(dims.x, dims.z) * 1.6, Math.max(dims.x, dims.z) * 1.3, 1);
+    shadow.position.set(center.x, 0.002, center.z);
+  }
+
+  function use(p) {
+    if (model) { scene.remove(model); disposeTree(model); }
+    model = buildModel(p);
+    scene.add(model);
+    setTheme(p.theme);
+    return model;
+  }
+
+  return {
+    canvas, renderer: r,
+    snapshot(p) {
+      r.setSize(size, size, false);
+      use(p);
+      model.rotation.y = p.thumb?.rot ?? 0.4;
+      frame(model, 1);
+      r.render(scene, cam);
+      return canvas.toDataURL("image/webp", 0.9);
+    },
+    // vista 3D en vivo (arrastrar para girar)
+    live(p, container) {
+      use(p);
+      container.appendChild(canvas);
+      const fit = () => { const w = container.clientWidth, h = container.clientHeight; r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.setSize(w, h, false); frame(model, w / h); };
+      fit();
+      let rotY = 0.4, vel = 0.004, dragging = false, lastX = 0, alive = true;
+      const down = (e) => { dragging = true; lastX = e.clientX; canvas.setPointerCapture(e.pointerId); };
+      const move = (e) => { if (!dragging) return; const dx = e.clientX - lastX; lastX = e.clientX; vel = dx * 0.008; rotY += vel; };
+      const up = () => { dragging = false; };
+      canvas.addEventListener("pointerdown", down); canvas.addEventListener("pointermove", move);
+      canvas.addEventListener("pointerup", up); canvas.addEventListener("pointercancel", up);
+      addEventListener("resize", fit);
+      const loop = () => {
+        if (!alive) return;
+        if (!dragging) { vel += (0.004 - vel) * 0.04; rotY += vel; }
+        model.rotation.y = rotY;
+        r.render(scene, cam);
+        requestAnimationFrame(loop);
+      };
+      requestAnimationFrame(loop);
+      return () => {
+        alive = false;
+        canvas.removeEventListener("pointerdown", down); canvas.removeEventListener("pointermove", move);
+        canvas.removeEventListener("pointerup", up); canvas.removeEventListener("pointercancel", up);
+        removeEventListener("resize", fit);
+        r.setPixelRatio(1);
+        canvas.remove();
+      };
+    },
+  };
+}
+
+function disposeTree(o) {
+  o.traverse((c) => {
+    if (c.geometry) c.geometry.dispose();
+    const mats = Array.isArray(c.material) ? c.material : c.material ? [c.material] : [];
+    mats.forEach((m) => { Object.values(m).forEach((v) => v && v.isTexture && v.dispose()); m.dispose(); });
+  });
+}

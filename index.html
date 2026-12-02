@@ -4,12 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Casa Zeta — Hongos mágicos, medicinales y comestibles</title>
-  <meta name="description" content="Casa Zeta: kits de autocultivo, cepas deshidratadas, microdosis, chocolates, melena de león y orellanas. Una experiencia inmersiva. Pide fácil por WhatsApp." />
+  <meta name="description" content="Casa Zeta: cepas de Psilocybe cubensis, microdosis, chocolates, Melena de León, orellanas y kits de autocultivo. Pide fácil por WhatsApp." />
   <meta name="theme-color" content="#0b0c24" />
+  <meta property="og:title" content="Casa Zeta — Hongos mágicos, medicinales y comestibles" />
+  <meta property="og:description" content="Cuatro líneas, una marca: Mística, Bienestar, Gourmet y Cultivo. Pide por WhatsApp." />
+  <meta property="og:type" content="website" />
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800;900&family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -25,6 +28,9 @@
     </div>
   </div>
 
+  <!-- Barra de anuncios -->
+  <div class="promo" id="promo"><span class="promo-dot"></span><span id="promoText"></span></div>
+
   <!-- Navegación -->
   <header class="nav" id="nav">
     <a href="#inicio" class="brand" aria-label="Casa Zeta, inicio">
@@ -32,11 +38,12 @@
       <span>Casa Zeta</span>
     </a>
     <nav class="nav-links" aria-label="Secciones">
-      <a href="#tienda" data-nav-cat="kits">Kits</a>
+      <a href="#lineas">Líneas</a>
       <a href="#tienda" data-nav-cat="cepas">Cepas</a>
-      <a href="#tienda" data-nav-cat="microdosis">Microdosis</a>
       <a href="#tienda" data-nav-cat="medicinales">Medicinales</a>
-      <a href="#tienda" data-nav-cat="comestibles">Comestibles</a>
+      <a href="#tienda" data-nav-cat="kits">Kits</a>
+      <a href="#comprar">Cómo comprar</a>
+      <a href="#faq">Preguntas</a>
     </nav>
     <button class="cart-btn" data-cart aria-label="Abrir carrito">
       <span class="cart-label">Bolsa</span>
@@ -46,7 +53,7 @@
   </header>
 
   <main>
-    <!-- HERO -->
+    <!-- HERO (psicodélico) -->
     <section class="hero" id="inicio">
       <div class="hero-copy">
         <p class="eyebrow">Micología del futuro — Colombia</p>
@@ -54,64 +61,127 @@
           <span class="line" data-split>Casa</span>
           <span class="line outline" data-split>Zeta</span>
         </h1>
-        <p class="hero-sub">Hongos mágicos, medicinales, terapéuticos y comestibles. Cultivados con ciencia, entregados con intención.</p>
+        <p class="hero-sub">Hongos mágicos, medicinales, terapéuticos y comestibles. Cuatro líneas, una sola marca.</p>
         <div class="hero-cta">
-          <a href="#tienda" class="btn btn-primary"><span>Entrar a la tienda</span></a>
-          <button class="btn btn-ghost" id="meltBtn" type="button">Derretir el hongo</button>
+          <a href="#tienda" class="btn btn-primary"><span>Comprar ahora</span></a>
+          <a href="#lineas" class="btn btn-ghost">Ver líneas</a>
         </div>
       </div>
-      <p class="hint"><span class="pulse"></span> Pasa el cursor o toca los hongos · haz clic para derretirlos</p>
+      <p class="hint"><span class="pulse"></span> Toca los hongos · haz clic para derretirlos <button class="hint-btn" id="meltBtn" type="button">Derretir</button></p>
       <div class="scroll-cue" aria-hidden="true"><span></span>Desliza</div>
     </section>
 
-    <!-- Marquesina -->
     <div class="marquee" aria-hidden="true">
       <div class="marquee-track">
-        <span>Hongos mágicos ✦ Medicinales ✦ Terapéuticos ✦ Comestibles ✦ Autocultivo ✦ Microdosis ✦ </span>
-        <span>Hongos mágicos ✦ Medicinales ✦ Terapéuticos ✦ Comestibles ✦ Autocultivo ✦ Microdosis ✦ </span>
+        <span>Línea Mística ✦ Línea Bienestar ✦ Línea Gourmet ✦ Línea Cultivo ✦ </span>
+        <span>Línea Mística ✦ Línea Bienestar ✦ Línea Gourmet ✦ Línea Cultivo ✦ </span>
       </div>
     </div>
 
-    <!-- Manifiesto -->
     <section class="manifesto" id="nosotros">
       <p class="eyebrow reveal">Manifiesto</p>
       <p class="big" data-words>Creemos en el reino fungi como una puerta hacia la mente, el cuerpo y la naturaleza. Cultivamos cada cepa con cuidado, la deshidratamos con paciencia y te acompañamos en cada paso.</p>
     </section>
 
-    <!-- Categorías -->
-    <section class="cats">
-      <div class="cats-head">
-        <h2 class="section-title reveal">Explora<br /><span class="grad">el universo</span></h2>
-        <p class="section-sub reveal">Cinco mundos, un mismo origen.</p>
+    <!-- LÍNEAS DE MARCA -->
+    <section class="lines-sec" id="lineas" data-calm>
+      <div class="sec-head">
+        <p class="eyebrow reveal">Nuestras líneas</p>
+        <h2 class="section-title reveal">Un hongo<br /><span class="grad">para cada momento.</span></h2>
       </div>
-      <div class="cat-list" id="catList"></div>
-      <div class="cat-preview" id="catPreview" aria-hidden="true"></div>
+      <div class="lines" id="lines"></div>
     </section>
 
-    <!-- Pilares -->
-    <section class="pillars">
-      <div class="pillar reveal"><span class="pill-num grad">6</span><h4>Cepas cubensis</h4><p>Genética estable y seleccionada en cada lote.</p></div>
+    <!-- DESTACADOS -->
+    <section class="featured-sec" data-calm>
+      <div class="sec-head row">
+        <div>
+          <p class="eyebrow reveal">Destacados</p>
+          <h2 class="section-title sm reveal">Los favoritos<br />de la casa.</h2>
+        </div>
+        <a href="#tienda" class="btn btn-ghost reveal">Ver todo el catálogo</a>
+      </div>
+      <div class="grid featured" id="featured"></div>
+    </section>
+
+    <!-- LÍNEA BIENESTAR (identidad medicinal) -->
+    <section class="wellness" data-calm>
+      <div class="wellness-inner">
+        <div class="wellness-media reveal"><img alt="Melena de León, Hericium erinaceus" data-thumb="melena-fruto" /></div>
+        <div class="wellness-copy">
+          <p class="eyebrow dark reveal">Línea Bienestar</p>
+          <h2 class="reveal">Bienestar que nace<br />de la tierra.</h2>
+          <p class="reveal">La Melena de León (<em>Hericium erinaceus</em>) es conocida por su forma de cascada de espinas blancas y ha sido estudiada por compuestos como las erinacinas y hericenonas. La ofrecemos en tres formatos para que la incluyas fácil en tu rutina.</p>
+          <ul class="formats reveal">
+            <li><strong>Pulverizada</strong><span>Para café, batidos o comidas</span></li>
+            <li><strong>Fruto entero</strong><span>Para infusiones o cocina</span></li>
+            <li><strong>Cápsulas</strong><span>Práctica para el día a día</span></li>
+          </ul>
+          <a href="#tienda" class="btn btn-dark reveal" data-goto="medicinales"><span>Ver Línea Bienestar</span></a>
+          <p class="fine reveal">Producto natural. No reemplaza el consejo de un profesional de la salud.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- NÚMEROS -->
+    <section class="pillars" data-calm>
+      <div class="pillar reveal"><span class="pill-num grad">6</span><h4>Cepas cubensis</h4><p>Golden Teacher, Hillbilly, Enigma, Albino, Blue Vuitton y Nutcracker.</p></div>
+      <div class="pillar reveal"><span class="pill-num grad">3</span><h4>Formatos de Melena</h4><p>Pulverizada, fruto entero y cápsulas.</p></div>
       <div class="pillar reveal"><span class="pill-num grad">3</span><h4>Tamaños de kit</h4><p>Pequeño, mediano y grande para cosechar en casa.</p></div>
-      <div class="pillar reveal"><span class="pill-num grad">24h</span><h4>Asesoría humana</h4><p>Hablas con una persona por WhatsApp, no con un bot.</p></div>
-      <div class="pillar reveal"><span class="pill-num grad">∞</span><h4>Envío discreto</h4><p>Empaque neutro y sellado a todo el país.</p></div>
+      <div class="pillar reveal"><span class="pill-num grad">1:1</span><h4>Asesoría humana</h4><p>Hablas con una persona por WhatsApp, no con un bot.</p></div>
     </section>
 
-    <!-- Tienda -->
-    <section class="store" id="tienda">
+    <!-- TIENDA -->
+    <section class="store" id="tienda" data-calm>
       <div class="store-head">
-        <p class="eyebrow reveal">La tienda</p>
-        <h2 class="section-title reveal">Encuentra<br /><span class="grad">tu hongo.</span></h2>
+        <div>
+          <p class="eyebrow reveal">La tienda</p>
+          <h2 class="section-title reveal">Encuentra<br /><span class="grad">tu hongo.</span></h2>
+        </div>
+        <label class="search reveal">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input type="search" id="search" placeholder="Buscar: Golden Teacher, melena, kit…" aria-label="Buscar productos" />
+        </label>
       </div>
       <div class="chips" role="tablist" aria-label="Filtrar por categoría">
         <span class="chip-indicator" id="chipIndicator" aria-hidden="true"></span>
         <button class="chip" role="tab" data-cat="todos" aria-selected="true">Todo</button>
-        <button class="chip" role="tab" data-cat="kits" aria-selected="false">Kits</button>
         <button class="chip" role="tab" data-cat="cepas" aria-selected="false">Cepas</button>
         <button class="chip" role="tab" data-cat="microdosis" aria-selected="false">Microdosis</button>
         <button class="chip" role="tab" data-cat="medicinales" aria-selected="false">Medicinales</button>
         <button class="chip" role="tab" data-cat="comestibles" aria-selected="false">Comestibles</button>
+        <button class="chip" role="tab" data-cat="kits" aria-selected="false">Kits</button>
       </div>
       <div class="grid" id="grid"></div>
+    </section>
+
+    <!-- CÓMO COMPRAR -->
+    <section class="steps-sec" id="comprar" data-calm>
+      <div class="sec-head center">
+        <p class="eyebrow reveal">Cómo comprar</p>
+        <h2 class="section-title sm reveal">Tres pasos.<br />Cero complicaciones.</h2>
+      </div>
+      <ol class="steps">
+        <li class="step reveal"><span class="step-n">01</span><h4>Elige</h4><p>Explora las líneas y agrega a tu bolsa lo que quieras.</p></li>
+        <li class="step reveal"><span class="step-n">02</span><h4>Solicita</h4><p>Toca “Solicitar por WhatsApp”: tu pedido llega escrito, con productos y total.</p></li>
+        <li class="step reveal"><span class="step-n">03</span><h4>Recibe</h4><p>Confirmamos contigo pago y envío, y te acompañamos después de la compra.</p></li>
+      </ol>
+    </section>
+
+    <!-- PREGUNTAS FRECUENTES -->
+    <section class="faq-sec" id="faq" data-calm>
+      <div class="sec-head center">
+        <p class="eyebrow reveal">Preguntas frecuentes</p>
+        <h2 class="section-title sm reveal">Resolvemos<br />tus dudas.</h2>
+      </div>
+      <div class="faq reveal">
+        <details><summary>¿Cómo hago mi pedido?</summary><p>Agrega tus productos a la bolsa y toca “Solicitar por WhatsApp”. Se abre el chat con tu pedido escrito y una persona del equipo lo confirma contigo.</p></details>
+        <details><summary>¿Cuáles son los medios de pago?</summary><p>Te compartimos las opciones de pago disponibles al confirmar tu pedido por WhatsApp.</p></details>
+        <details><summary>¿Hacen envíos?</summary><p>Sí. Coordinamos contigo el envío, el tiempo de entrega y el costo según tu ciudad al confirmar el pedido.</p></details>
+        <details><summary>¿El empaque es discreto?</summary><p>Sí. Enviamos en empaque neutro y sellado, sin marcas visibles del contenido.</p></details>
+        <details><summary>¿Necesito experiencia para usar un kit de autocultivo?</summary><p>No. Cada kit incluye una guía paso a paso y te asesoramos por WhatsApp durante todo el ciclo.</p></details>
+        <details><summary>¿Quién puede comprar?</summary><p>Solo personas mayores de 18 años. Te recomendamos consultar la normativa vigente de tu ciudad.</p></details>
+      </div>
     </section>
 
     <!-- CTA -->
@@ -126,11 +196,19 @@
 
   <footer class="footer">
     <div class="footer-top">
-      <a href="#inicio" class="brand"><img src="assets/logo.svg" alt="" width="26" height="26" /><span>Casa Zeta</span></a>
+      <div>
+        <a href="#inicio" class="brand"><img src="assets/logo.svg" alt="" width="26" height="26" /><span>Casa Zeta</span></a>
+        <p class="foot-lines">Línea Mística · Línea Bienestar · Línea Gourmet · Línea Cultivo</p>
+      </div>
       <p>Venta exclusiva para mayores de 18 años. Consulta la normativa vigente de tu ciudad. La información de este sitio no reemplaza el consejo de un profesional de la salud y no constituye una promesa de efectos terapéuticos.</p>
     </div>
     <p class="copy">© <span id="year"></span> Casa Zeta</p>
   </footer>
+
+  <!-- WhatsApp flotante -->
+  <a href="#" class="wa-float" id="waFloat" aria-label="Escríbenos por WhatsApp">
+    <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.5-.3Z"/></svg>
+  </a>
 
   <!-- Carrito -->
   <div class="overlay" id="overlay" hidden></div>
@@ -141,6 +219,7 @@
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
       </button>
     </div>
+    <div class="free-ship" id="freeShip" hidden><span></span><b><i></i></b></div>
     <div class="drawer-body" id="cartItems" data-lenis-prevent></div>
     <div class="drawer-foot">
       <div class="fields">
@@ -149,7 +228,7 @@
       </div>
       <div class="total"><span>Total</span><strong id="cartTotal">$0</strong></div>
       <button class="btn btn-primary btn-block" id="checkout">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.5-.3Z"/></svg>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Z"/></svg>
         <span>Solicitar por WhatsApp</span>
       </button>
       <button class="btn-text" id="clearCart" type="button">Vaciar bolsa</button>
@@ -164,15 +243,19 @@
       </button>
       <div class="modal-art" id="mArt"></div>
       <div class="modal-info">
-        <p class="eyebrow" id="mCat"></p>
+        <p class="eyebrow" id="mLine"></p>
         <h3 id="mTitle"></h3>
         <p class="sci" id="mSci"></p>
         <p id="mDesc"></p>
         <ul class="specs" id="mSpecs"></ul>
         <div class="modal-buy">
           <strong id="mPrice"></strong>
-          <button class="btn btn-primary" id="mAdd"><span>Agregar a la bolsa</span></button>
+          <div class="modal-actions">
+            <button class="btn btn-ghost" id="mAdd" type="button">Agregar a la bolsa</button>
+            <button class="btn btn-primary" id="mBuy" type="button"><span>Comprar ahora</span></button>
+          </div>
         </div>
+        <p class="modal-note">Confirmas tu pedido por WhatsApp con una persona del equipo.</p>
       </div>
     </div>
   </div>

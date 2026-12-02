@@ -271,7 +271,7 @@ export function createExperience(canvas, { onHover } = {}) {
     mouse.x = e.clientX / innerWidth;
     mouse.y = 1 - e.clientY / innerHeight;
     pointerActive = true;
-    const overUI = e.target.closest?.(".card,.chips,.drawer,.modal,.pillar,.cat-row,.age,.nav,.btn,.grid");
+    const overUI = e.target.closest?.(".card,.chips,.drawer,.modal,.pillar,.age,.nav,.btn,.grid,[data-calm],.promo,.wa-float");
     const hit = overUI ? null : pick(e.clientX, e.clientY);
     const s = hit ? hit.object.userData.shroom : null;
     if (s) {
@@ -283,7 +283,7 @@ export function createExperience(canvas, { onHover } = {}) {
   }
 
   function onDown(e) {
-    if (e.target.closest("a,button,input,label,.card,.drawer,.modal,.chips,.cat-row")) return;
+    if (e.target.closest("a,button,input,label,summary,.card,.drawer,.modal,.chips,[data-calm],.wa-float")) return;
     const hit = pick(e.clientX, e.clientY);
     if (hit) {
       const s = hit.object.userData.shroom;
@@ -345,6 +345,8 @@ export function createExperience(canvas, { onHover } = {}) {
         g.rotation.z = s.baseRot.z + Math.cos(t * 0.5 + s.phase) * 0.1;
       }
       s.update(dt, t);
+      s.uniforms.uAlpha.value = 1 - bg.uniforms.uDim.value * 0.85;
+      g.visible = s.uniforms.uAlpha.value > 0.05;
     });
 
     bg.uniforms.uTime.value = t;
