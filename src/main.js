@@ -58,7 +58,7 @@ initStore({
 // líneas de marca
 const lineTarget = { mistica: "cepas", bienestar: "medicinales", gourmet: "comestibles", cultivo: "kits" };
 const lineRep = { mistica: "golden-teacher", bienestar: "melena-fruto", gourmet: "orellanas", cultivo: "kit-m" };
-$("#lines").innerHTML = Object.entries(LINES).map(([k, l], i) => `
+$("#lines").innerHTML = Object.entries(LINES).filter(([k]) => k !== "experiencias").map(([k, l], i) => `
   <a href="#tienda" class="line-card theme-${l.theme} reveal" data-goto="${lineTarget[k]}" style="transition-delay:${i * 70}ms">
     <div class="line-media"><img alt="" data-thumb="${lineRep[k]}" /></div>
     <div class="line-copy">
@@ -172,5 +172,6 @@ function openWhats(e, text) {
 }
 $("#ctaWhats").addEventListener("click", (e) => openWhats(e, "¡Hola Casa Zeta! 🍄 Quiero más información."));
 $("#waFloat").addEventListener("click", (e) => openWhats(e, "¡Hola Casa Zeta! 🍄 Tengo una pregunta."));
+$("#tripBook").addEventListener("click", (e) => openWhats(e, "¡Hola Casa Zeta! 🌿 Quiero reservar un cupo en la próxima salida agroecológica. ¿Cuál es el destino y la fecha de este mes?"));
 $("#meltBtn")?.addEventListener("click", () => exp?.meltHero());
 $("#year").textContent = new Date().getFullYear();

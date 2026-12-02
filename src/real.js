@@ -368,12 +368,71 @@ function powder() {
   return g;
 }
 
+
+/** Frasco de miel con hongos + cuchara de madera */
+function honey() {
+  const g = new THREE.Group();
+  const prof = [[0.0001, 0], [0.5, 0], [0.56, 0.06], [0.58, 0.9], [0.52, 1.0], [0.44, 1.04], [0.44, 1.12]].map(([x, y]) => new THREE.Vector2(x, y));
+  const glass = new THREE.Mesh(new THREE.LatheGeometry(prof, 64), phys({ color: "#ffffff", roughness: 0.05, transmission: 0.92, thickness: 0.4, ior: 1.5, transparent: true, opacity: 0.35, clearcoat: 1 }));
+  g.add(glass);
+  const honeyProf = [[0.0001, 0.02], [0.53, 0.02], [0.55, 0.08], [0.555, 0.82], [0.0001, 0.84]].map(([x, y]) => new THREE.Vector2(x, y));
+  g.add(new THREE.Mesh(new THREE.LatheGeometry(honeyProf, 64), phys({ color: "#d8860f", roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.05, emissive: new THREE.Color("#6b3300"), emissiveIntensity: 0.25 })));
+  const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.48, 0.16, 48), phys({ color: "#c9a14a", metalness: 0.9, roughness: 0.3 }));
+  lid.position.y = 1.17; g.add(lid);
+  const lbl = labelTexture({ bg: "#141743", fg: "#ffffff", accent: ["#EF3702", "#ffb300", "#D1DA77"], title: "MIEL", sub: "De abeja con hongos" });
+  const lab = new THREE.Mesh(new THREE.CylinderGeometry(0.585, 0.585, 0.42, 64, 1, true, -Math.PI * 0.55, Math.PI * 1.1), phys({ map: lbl, roughness: 0.55, side: THREE.DoubleSide }));
+  lab.position.y = 0.47; g.add(lab);
+  // cuchara de miel (dipper)
+  const wood = phys({ color: "#b07a45", roughness: 0.7 });
+  const dip = new THREE.Group();
+  const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 1.2, 16), wood); handle.position.y = 0.6; dip.add(handle);
+  for (let i = 0; i < 5; i++) { const r = new THREE.Mesh(new THREE.TorusGeometry(0.11 - Math.abs(i - 2) * 0.012, 0.03, 10, 24), wood); r.rotation.x = Math.PI / 2; r.position.y = 0.02 + i * 0.06; dip.add(r); }
+  const core = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.3, 16), wood); core.position.y = 0.14; dip.add(core);
+  dip.rotation.set(0, 0, Math.PI / 2 - 0.08); dip.position.set(0.25, 0.08, 0.85); dip.rotation.y = -0.5;
+  g.add(dip);
+  const drop = new THREE.Mesh(new THREE.SphereGeometry(0.11, 24, 16), phys({ color: "#d8860f", roughness: 0.1, clearcoat: 1 }));
+  drop.scale.set(1.6, 0.35, 1.2); drop.position.set(-0.5, 0.02, 0.85); g.add(drop);
+  return g;
+}
+
+/** Kit de esporas: jeringas en bandeja con tarjeta de marca */
+function sporeKit() {
+  const g = new THREE.Group();
+  const tray = new THREE.Mesh(new RoundedBoxGeometry(2.0, 0.14, 1.2, 3, 0.05), phys({ color: "#f4f6f5", roughness: 0.6 }));
+  tray.position.y = 0.07; g.add(tray);
+  const syringe = (z, liquid) => {
+    const s = new THREE.Group();
+    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 1.0, 32, 1, true), phys({ color: "#ffffff", roughness: 0.05, transparent: true, opacity: 0.45, clearcoat: 1 }));
+    s.add(barrel);
+    const liq = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.62, 32), phys({ color: liquid, roughness: 0.2, transparent: true, opacity: 0.85 }));
+    liq.position.y = -0.17; s.add(liq);
+    const plunger = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.5, 12), phys({ color: "#e9ecef", roughness: 0.4 })); plunger.position.y = 0.7; s.add(plunger);
+    const thumb = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.03, 32), phys({ color: "#e9ecef", roughness: 0.4 })); thumb.position.y = 0.95; s.add(thumb);
+    const flange = new THREE.Mesh(new RoundedBoxGeometry(0.32, 0.03, 0.14, 2, 0.01), phys({ color: "#ffffff", roughness: 0.3 })); flange.position.y = 0.5; s.add(flange);
+    const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.05, 0.1, 16), phys({ color: "#ffffff", roughness: 0.3 })); tip.position.y = -0.55; s.add(tip);
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.035, 0.42, 16), phys({ color: "#EF3702", roughness: 0.4 })); cap.position.y = -0.8; s.add(cap);
+    s.rotation.z = Math.PI / 2; s.position.set(0, 0.24, z);
+    return s;
+  };
+  g.add(syringe(-0.25, "#4a3f55"), syringe(0.12, "#4a3f55"));
+  const card = labelTexture({ bg: "#141743", fg: "#ffffff", accent: ["#28B77F", "#D1DA77", "#EF3702"], title: "KIT DE ESPORAS", sub: "Psilocybe cubensis · Autocultivo" });
+  const label = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.56), phys({ map: card, roughness: 0.5 }));
+  label.rotation.x = -Math.PI / 2 + 0.0; label.position.set(0, 0.145, 0.42); label.scale.set(1, 0.6, 1);
+  g.add(label);
+  // toallitas con alcohol
+  for (let i = 0; i < 2; i++) { const pad = new THREE.Mesh(new RoundedBoxGeometry(0.34, 0.03, 0.34, 2, 0.01), phys({ color: "#ffffff", roughness: 0.5 })); pad.position.set(0.72 - i * 0.05, 0.16 + i * 0.03, -0.38); pad.rotation.y = i * 0.3; g.add(pad); }
+  // inclinado hacia la cámara, como foto de producto
+  const w = new THREE.Group(); g.rotation.x = 0.75; g.position.set(0, 0.5, 0); w.add(g);
+  return w;
+}
+
 /* ---------------- Fondos por línea de marca ---------------- */
 const THEMES = {
   magic: { bg: ["#2b1050", "#0b0618"], rim: [0xff1a8c, 0x00d5ff], key: 1.3, ground: 0.55 },
   medicinal: { bg: ["#fbf8f1", "#dfe5d3"], rim: [0xffffff, 0xd9e7c9], key: 1.5, ground: 0.3 },
   gourmet: { bg: ["#f8ecdc", "#e2c6a2"], rim: [0xfff1dc, 0xffd7a8], key: 1.5, ground: 0.32 },
   cultivo: { bg: ["#f1f8f4", "#c9e4d8"], rim: [0xffffff, 0xc8f0de], key: 1.5, ground: 0.3 },
+  nature: { bg: ["#eef4e6", "#cddcbf"], rim: [0xffffff, 0xe2f0d0], key: 1.5, ground: 0.3 },
 };
 function bgTexture(theme) {
   const [a, b] = THEMES[theme].bg;
@@ -411,6 +470,8 @@ export function buildModel(p) {
     case "kit-l": return kit("l");
     case "caps-micro": return bottle({ glass: "#4a1d06", capColor: "#111", capsA: "#8a00ff", capsB: "#f3efff", label: labelTexture({ bg: "#141743", fg: "#ffffff", accent: ["#8a00ff", "#ff1a8c", "#EF3702"], title: "MICRODOSIS", sub: "Cápsulas · P. cubensis" }) });
     case "choco": return chocolate();
+    case "miel": return honey();
+    case "kit-esporas": return sporeKit();
     case "melena-polvo": return powder();
     case "melena-fruto": { const g = new THREE.Group(); const a = lionsMane({ dried: true }); g.add(a); const b = lionsMane({ dried: true, spines: 1400 }); b.scale.setScalar(0.55); b.position.set(1.0, 0, 0.35); g.add(b); return g; }
     case "melena-caps": return bottle({ glass: "#f6f3ec", plastic: true, capColor: "#75994B", capsA: "#e8dcc0", capsB: "#f7f3ea", label: labelTexture({ bg: "#f4f1e8", fg: "#2f4a2a", accent: ["#75994B", "#D1DA77", "#28B77F"], title: "MELENA DE LEÓN", sub: "Hericium erinaceus · 60 cápsulas", dark: false }) });
