@@ -66,7 +66,7 @@ async function buildThumbs(onProgress) {
   const list = PRODUCTS;
   for (let i = 0; i < list.length; i++) {
     const p = list[i];
-    try { thumbs[p.id] = tn.render({ ...p.thumb, shroom: !!p.thumb.shroom, band: p.thumb.shroom ? 0.75 : 0.9 }); } catch {}
+    try { thumbs[p.id] = tn.render({ ...p.thumb, shroom: !!p.thumb.shroom, band: p.thumb.shroom ? 0.9 : 1 }); } catch {}
     onProgress?.((i + 1) / list.length);
     await new Promise((r) => setTimeout(r, 0));
   }

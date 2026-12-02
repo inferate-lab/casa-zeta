@@ -50,37 +50,51 @@ float fbm(vec2 p){
 }
 `;
 
-// Paleta: bandas de color saturado (rosa, amarillo, verde ácido, cian, azul, violeta, naranja)
-// con contornos oscuros, como pintura líquida psicodélica.
+// Paleta de la pintura de referencia (óleo empastado) + destellos neón
 export const PSY = /* glsl */ `
-vec3 rainbow(float t){
-  // paleta coseno muy saturada
-  vec3 c = 0.5 + 0.5*cos(6.28318*(t + vec3(0.0, 0.33, 0.67)));
-  c = pow(c, vec3(1.35));               // más saturación
-  return c*1.15;
+vec3 paint(float t){
+  t = fract(t);
+  vec3 c0 = vec3(0.078, 0.090, 0.263); // #141743
+  vec3 c1 = vec3(0.227, 0.412, 0.635); // #3A69A2
+  vec3 c2 = vec3(0.282, 0.282, 0.412); // #484869
+  vec3 c3 = vec3(0.157, 0.718, 0.498); // #28B77F
+  vec3 c4 = vec3(0.459, 0.600, 0.294); // #75994B
+  vec3 c5 = vec3(0.820, 0.855, 0.467); // #D1DA77
+  vec3 c6 = vec3(0.937, 0.216, 0.008); // #EF3702
+  vec3 c7 = vec3(0.561, 0.157, 0.267); // #8F2844
+  float x = t * 8.0; float k = fract(x); k = k * k * (3.0 - 2.0 * k);
+  int i = int(floor(x));
+  vec3 a = c0, b = c1;
+  if (i == 1) { a = c1; b = c2; } else if (i == 2) { a = c2; b = c3; } else if (i == 3) { a = c3; b = c4; }
+  else if (i == 4) { a = c4; b = c5; } else if (i == 5) { a = c5; b = c6; } else if (i == 6) { a = c6; b = c7; } else if (i == 7) { a = c7; b = c0; }
+  return mix(a, b, k);
 }
+vec3 rainbow(float t){ return paint(t); }
 
-// Patrón líquido: domain warping + bandas.
-// band: 0 = mármol continuo, 1 = bandas planas con contornos
+vec3 neon(float i){
+  i = mod(i, 6.0);
+  if (i < 1.0) return vec3(0.01, 0.0, 0.03);      // negro
+  if (i < 2.0) return vec3(0.08, 0.12, 1.0);      // azul eléctrico
+  if (i < 3.0) return vec3(1.0, 0.0, 0.55);       // magenta
+  if (i < 4.0) return vec3(0.1, 1.0, 0.35);       // verde neón
+  if (i < 5.0) return vec3(1.0, 0.04, 0.16);      // rojo
+  return vec3(0.1, 1.0, 0.35);                    // verde (domina, como la referencia)
+}
+// Líquido de fibras neón: domain warping + pinceladas estiradas a lo largo del flujo
 vec3 psy(vec2 p, float t, float hue, float band){
-  vec2 q = vec2(fbm(p + vec2(0.0, t*0.07)), fbm(p + vec2(5.2, 1.3) - t*0.05));
-  vec2 r = vec2(fbm(p + 3.2*q + vec2(1.7, 9.2) + t*0.09), fbm(p + 3.2*q + vec2(8.3, 2.8) - t*0.06));
-  float v = fbm(p + 3.0*r) * 1.6 + length(q) * 1.2 + hue;
-
-  float k = v * 2.1;
-  float idx = floor(k);
-  float f = fract(k);
-
-  vec3 smoothC = rainbow(v * 0.9);
-  vec3 bandC = rainbow(idx * 0.137 + hue);
-  // algunas bandas negras, como en el mármol de referencia
-  float blackBand = step(0.82, fract(idx * 0.618 + 0.11));
-  bandC = mix(bandC, vec3(0.02, 0.0, 0.04), blackBand * 0.92);
-  // contorno oscuro entre bandas
-  float edge = smoothstep(0.0, 0.05, f) * smoothstep(1.0, 0.93, f);
-  bandC *= mix(0.15, 1.0, edge);
-
-  return mix(smoothC, bandC, band);
+  vec2 q = vec2(fbm(p + vec2(0.0, t*0.06)), fbm(p + vec2(5.2, 1.3) - t*0.045));
+  vec2 r = vec2(fbm(p + 3.0*q + vec2(1.7, 9.2) + t*0.08), fbm(p + 3.0*q + vec2(8.3, 2.8) - t*0.05));
+  float v = fbm(p + 2.6*r) * 1.2 + length(q) * 0.9 + hue;
+  vec2 dir = normalize(r + 1e-3);
+  vec2 per = vec2(-dir.y, dir.x);
+  float s1 = snoise(vec2(dot(p, per) * 46.0, dot(p, dir) * 4.0 + t * 0.06));
+  float s2 = snoise(vec2(dot(p, per) * 120.0, dot(p, dir) * 10.0));
+  float fib = s1 * 0.22 + s2 * 0.1;
+  float k = (v + fib) * 3.4;
+  vec3 col = mix(neon(floor(k)), neon(floor(k) + 1.0), smoothstep(0.82, 1.0, fract(k)) * 0.5);
+  col *= 0.78 + 0.22 * (0.5 + 0.5 * s1);        // relieve de pincelada
+  col = mix(col, paint(v * 0.5), 1.0 - band);   // band < 1 suaviza hacia la paleta pictórica
+  return col;
 }
 `;
 
@@ -108,7 +122,7 @@ void main(){
   // viñeta y atenuación para leer el contenido
   float vig = smoothstep(1.25, 0.2, length((uv - 0.5) * vec2(1.2, 1.0)));
   col *= mix(0.35, 1.0, vig);
-  col *= 0.82;
+  col *= 0.95;
   col = mix(col, col * 0.14, uDim);
   gl_FragColor = vec4(col, 1.0);
 }
@@ -174,60 +188,70 @@ void main(){
 `;
 
 export const shroomFrag = /* glsl */ `
-uniform float uTime; uniform float uHue; uniform float uPale; uniform float uAlpha; uniform float uSeed;
+uniform float uTime; uniform float uAlpha; uniform float uSeed;
+uniform vec3 uCap; uniform vec3 uStem; uniform vec3 uGill; uniform vec3 uDot;
 varying vec3 vObj; varying vec3 vWorld; varying vec3 vN; varying float vMeltF; varying float vPart;
 ${NOISE}
 ${PSY}
+vec3 hash3(vec3 p){
+  p = vec3(dot(p, vec3(127.1, 311.7, 74.7)), dot(p, vec3(269.5, 183.3, 246.1)), dot(p, vec3(113.5, 271.9, 124.6)));
+  return fract(sin(p) * 43758.5453);
+}
+// lunares 3D: distancia al borde del círculo más cercano (negativo = dentro)
+float dots(vec3 p, float dens){
+  p = p * dens + uSeed;
+  vec3 i = floor(p), f = fract(p);
+  float m = 9.0;
+  for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) for (int z = -1; z <= 1; z++) {
+    vec3 g = vec3(float(x), float(y), float(z));
+    vec3 h = hash3(i + g);
+    vec3 o = g + 0.5 + (h - 0.5) * 0.55;
+    float r = 0.16 + 0.22 * h.x;
+    m = min(m, length(o - f) - r);
+  }
+  return m / dens;
+}
 void main(){
   vec3 V = normalize(cameraPosition - vWorld);
   vec3 faceN = normalize(cross(dFdx(vWorld), dFdy(vWorld)));
   if (dot(faceN, V) < 0.0) faceN = -faceN;
-  vec3 N = normalize(mix(normalize(vN), faceN, clamp(vMeltF * 1.4, 0.0, 1.0)));
+  vec3 N = normalize(mix(normalize(vN), faceN, clamp(vMeltF * 0.8, 0.0, 0.6)));
   if (dot(N, V) < 0.0) N = -N;
 
   float ang = atan(vObj.z, vObj.x);
-  vec2 sp = vObj.xz * 0.55 + vec2(vObj.y * 0.7, -vObj.y * 0.45) + uSeed;
-  vec3 base = psy(sp, uTime * 1.3, uHue, 0.7);
+  vec3 base;
+  float d;
+  if (vPart > 0.9) {             // sombrero
+    base = uCap * (0.85 + 0.25 * smoothstep(0.0, 0.8, vObj.y - 1.0));
+    d = dots(vObj, 5.5);
+  } else if (vPart > 0.4) {      // laminillas
+    float gills = smoothstep(0.35, 0.65, 0.5 + 0.5 * sin(ang * 70.0));
+    base = mix(uDot, uGill, gills);
+    d = 1.0;
+  } else {                       // tallo
+    base = uStem;
+    d = dots(vObj, 9.0);
+  }
+  float aa = fwidth(d) * 1.2 + 1e-4;
+  float dotMask = 1.0 - smoothstep(-aa, aa, d);
+  base = mix(base, uDot, dotMask);
 
-  // sombrero: puntos luminosos
-  if (vPart > 0.9) {
-    vec2 g = vec2(ang * 3.2, vObj.y * 5.0 + vObj.x * 0.3);
-    vec2 cell = fract(g) - 0.5;
-    vec2 id = floor(g);
-    float rnd = fract(sin(dot(id, vec2(12.9898, 78.233))) * 43758.5453);
-    float dots = smoothstep(0.24, 0.16, length(cell)) * step(0.55, rnd);
-    base = mix(base, vec3(1.0, 0.98, 0.92), dots * 0.9);
-  }
-  // laminillas bajo el sombrero
-  else if (vPart > 0.4) {
-    float gills = 0.5 + 0.5 * sin(ang * 90.0);
-    base = mix(base * 0.35, base * 0.9, gills);
-  }
-  // tallo: más pastel
-  else {
-    base = mix(base, vec3(0.97, 0.95, 1.0), 0.22);
-  }
-  base = mix(base, vec3(dot(base, vec3(0.33))) * 0.35 + 0.65, uPale);
-
-  // iluminación húmeda / brillante
+  // plástico brillante, como esculturas pop
   vec3 L1 = normalize(vec3(0.6, 0.9, 0.7));
-  vec3 L2 = normalize(vec3(-0.8, 0.2, -0.4));
-  float dif = max(dot(N, L1), 0.0) * 0.75 + 0.25;
-  float back = max(dot(N, L2), 0.0) * 0.35;
+  vec3 L2 = normalize(vec3(-0.8, 0.3, -0.4));
+  float dif = max(dot(N, L1), 0.0) * 0.7 + 0.3;
+  float back = max(dot(N, L2), 0.0) * 0.3;
   vec3 H = normalize(L1 + V);
-  float spec = pow(max(dot(N, H), 0.0), 90.0) * 1.4 + pow(max(dot(N, H), 0.0), 12.0) * 0.18;
-  float fres = pow(1.0 - max(dot(N, V), 0.0), 2.6);
-
+  float nh = max(dot(N, H), 0.0);
+  float spec = pow(nh, 70.0) * 1.1 + pow(nh, 10.0) * 0.12;
+  float fres = pow(1.0 - max(dot(N, V), 0.0), 3.0);
   vec3 R = reflect(-V, N);
-  vec3 env = psy(R.xy * 0.5 + R.z * 0.3, uTime, uHue + 0.4, 1.0);
+  vec3 env = paint(R.y * 0.25 + 0.15 + uSeed * 0.01);
 
-  vec3 col = base * dif + base * back * rainbow(uHue + 0.5);
-  col += env * fres * 0.45;
-  col += rainbow(vObj.y * 0.4 + uTime * 0.1 + uHue) * fres * 0.4;
-  col += vec3(1.0) * spec * 0.8;
-  // el derretido se ve más brillante, como esmalte líquido
-  col += env * vMeltF * 0.25;
-
+  vec3 col = base * dif + base * back * vec3(0.4, 0.7, 1.0);
+  col += env * fres * 0.6;
+  col += vec3(1.0) * spec * (1.0 - dotMask * 0.5);
+  col += base * vMeltF * 0.25; // el derretido brilla como esmalte
   gl_FragColor = vec4(col, uAlpha);
 }
 `;
@@ -255,7 +279,7 @@ varying float vR; varying float vTw;
 void main(){
   float d = length(gl_PointCoord - 0.5);
   float a = smoothstep(0.5, 0.0, d);
-  vec3 c = 0.5 + 0.5 * cos(6.28318 * (vR * 2.0 + vec3(0.0, 0.33, 0.67)));
-  gl_FragColor = vec4(c * 1.4, a * (0.35 + 0.65 * vTw));
+  vec3 c = vR < 0.33 ? vec3(0.82, 0.86, 0.47) : (vR < 0.66 ? vec3(0.16, 0.72, 0.5) : vec3(0.94, 0.3, 0.1));
+  gl_FragColor = vec4(c * 1.3, a * (0.25 + 0.55 * vTw));
 }
 `;

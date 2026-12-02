@@ -22,42 +22,42 @@ export const CATEGORIES = {
 /* thumb: cómo se dibuja la miniatura 3D (hue = tono de la paleta psicodélica) */
 export const PRODUCTS = [
   { id: "kit-s", cat: "kits", name: "Kit Pequeño", tag: "Inicio", price: 120000, art: "kit", thumb: { hue: 0.55, seed: 1 },
-    desc: "Ideal para tu primera experiencia de cultivo. Compacto y fácil.",
+    sci: "Psilocybe cubensis", desc: "Kit de autocultivo pequeño con sustrato colonizado de Psilocybe cubensis, conocido como la forma más sencilla de ver crecer tu primer hongo en casa.",
     specs: ["1 bloque de sustrato", "Bolsa de fructificación", "Guía paso a paso"] },
   { id: "kit-m", cat: "kits", name: "Kit Mediano", tag: "Popular", price: 190000, art: "kit", thumb: { hue: 0.75, seed: 2 },
-    desc: "Más sustrato, más cosechas. El equilibrio perfecto.",
+    sci: "Psilocybe cubensis", desc: "Kit de autocultivo mediano de Psilocybe cubensis, conocido por dar varias oleadas de cosecha con el equilibrio justo entre espacio y rendimiento.",
     specs: ["2 bloques de sustrato", "Cámara de humedad", "Atomizador", "Asesoría por WhatsApp"] },
   { id: "kit-l", cat: "kits", name: "Kit Grande", tag: "Pro", price: 280000, art: "kit", thumb: { hue: 0.95, seed: 3 },
-    desc: "Para cultivadores que van en serio. Varias oleadas de cosecha.",
+    sci: "Psilocybe cubensis", desc: "Kit de autocultivo grande de Psilocybe cubensis, pensado para cultivadores con experiencia que buscan cosechas abundantes y continuas.",
     specs: ["4 bloques de sustrato", "Monotub ventilado", "Higrómetro", "Asesoría prioritaria"] },
 
-  { id: "hillbilly", cat: "cepas", name: "Hillbilly", tag: "Cepa", price: 60000, thumb: { shroom: true, hue: 0.9, seed: 4, shape: { capR: 1.0, capH: 0.62, stemH: 1.35 } },
-    desc: "Cepa robusta y resistente, de crecimiento rápido y sombreros dorados.", specs: ["P. cubensis", "Deshidratado", "Empaque al vacío"] },
-  { id: "enigma", cat: "cepas", name: "Enigma", tag: "Rara", price: 75000, thumb: { shroom: true, hue: 0.17, seed: 5, shape: { capR: 1.15, capH: 0.95, stemH: 0.9, flare: 0.3 } },
-    desc: "Mutación única que crece en formas de coral cerebral. Una pieza de colección.", specs: ["P. cubensis", "Mutación sin velo", "Deshidratado"] },
-  { id: "albino", cat: "cepas", name: "Albino", tag: "Cepa", price: 70000, thumb: { shroom: true, hue: 0.45, pale: 0.75, seed: 6, shape: { capR: 0.95, capH: 0.7, stemH: 1.5 } },
-    desc: "De tonos blancos casi translúcidos. Elegante, poco común y muy buscada.", specs: ["P. cubensis", "Leucístico", "Deshidratado"] },
-  { id: "blue-vuitton", cat: "cepas", name: "Blue Vuitton", tag: "Premium", price: 80000, thumb: { shroom: true, hue: 0.33, seed: 7, shape: { capR: 1.05, capH: 0.8, stemH: 1.2 } },
-    desc: "Cepa de colección con destellos azulados y una presencia inconfundible.", specs: ["P. cubensis", "Edición premium", "Deshidratado"] },
-  { id: "nutcracker", cat: "cepas", name: "Nutcracker", tag: "Cepa", price: 65000, thumb: { shroom: true, hue: 0.95, seed: 8, shape: { capR: 1.2, capH: 0.7, stemH: 1.1, stemR: 0.3 } },
-    desc: "Sombreros grandes y carnosos de tono caramelo. Gran rendimiento.", specs: ["P. cubensis", "Fructificación densa", "Deshidratado"] },
-  { id: "golden-teacher", cat: "cepas", name: "Golden Teacher", tag: "Clásico", price: 60000, thumb: { shroom: true, hue: 0.84, seed: 9, shape: { capR: 1.0, capH: 0.75, stemH: 1.4 } },
-    desc: "La leyenda: sombreros dorados y una reputación de maestra sabia.", specs: ["P. cubensis", "Cepa clásica", "Deshidratado"] },
+  { id: "hillbilly", cat: "cepas", name: "Hillbilly", tag: "Cepa", price: 60000, thumb: { shroom: true, colors: { cap: 0xffe600, stem: 0xff6a00, gill: 0xe4030c }, hue: 0.2, seed: 4, shape: { capR: 1.0, capH: 0.62, stemH: 1.35 } },
+    sci: "Psilocybe cubensis", desc: "Cepa Hillbilly, conocida por su resistencia a la contaminación y su colonización rápida. Científicamente se le conoce como Psilocybe cubensis, variedad Hillbilly.", specs: ["P. cubensis", "Deshidratado", "Empaque al vacío"] },
+  { id: "enigma", cat: "cepas", name: "Enigma", tag: "Rara", price: 75000, thumb: { shroom: true, colors: { cap: 0xff1a8c, stem: 0x8a00ff, gill: 0x00d5ff }, hue: 0.2, seed: 5, shape: { capR: 1.15, capH: 0.95, stemH: 0.9, flare: 0.3 } },
+    sci: "Psilocybe cubensis", desc: "Cepa Enigma, conocida por ser una mutación que no forma sombrero ni velo y crece en masas parecidas a un coral o un cerebro. Científicamente, Psilocybe cubensis, variedad Enigma.", specs: ["P. cubensis", "Mutación sin velo", "Deshidratado"] },
+  { id: "albino", cat: "cepas", name: "Albino", tag: "Cepa", price: 70000, thumb: { shroom: true, colors: { cap: 0xf3f0ff, stem: 0xf3f0ff, gill: 0x00d5ff, dot: 0x8a00ff }, hue: 0.2, seed: 6, shape: { capR: 0.95, capH: 0.7, stemH: 1.5 } },
+    sci: "Psilocybe cubensis", desc: "Cepa Albino, conocida por su color blanco casi translúcido, causado por la ausencia de pigmento. Científicamente se le conoce como Psilocybe cubensis, variedad albina.", specs: ["P. cubensis", "Leucístico", "Deshidratado"] },
+  { id: "blue-vuitton", cat: "cepas", name: "Blue Vuitton", tag: "Premium", price: 80000, thumb: { shroom: true, colors: { cap: 0x1a3cff, stem: 0x00d5ff, gill: 0xffe600 }, hue: 0.2, seed: 7, shape: { capR: 1.05, capH: 0.8, stemH: 1.2 } },
+    sci: "Psilocybe cubensis", desc: "Cepa Blue Vuitton, conocida entre coleccionistas por su presencia llamativa y los tonos azulados que toma al manipularla. Científicamente, Psilocybe cubensis, variedad Blue Vuitton.", specs: ["P. cubensis", "Edición premium", "Deshidratado"] },
+  { id: "nutcracker", cat: "cepas", name: "Nutcracker", tag: "Cepa", price: 65000, thumb: { shroom: true, colors: { cap: 0xff6a00, stem: 0xffe600, gill: 0x8a00ff }, hue: 0.2, seed: 8, shape: { capR: 1.2, capH: 0.7, stemH: 1.1, stemR: 0.3 } },
+    sci: "Psilocybe cubensis", desc: "Cepa Nutcracker, conocida por sus cuerpos fructíferos grandes y densos, de sombrero carnoso color caramelo. Científicamente, Psilocybe cubensis, variedad Nutcracker.", specs: ["P. cubensis", "Fructificación densa", "Deshidratado"] },
+  { id: "golden-teacher", cat: "cepas", name: "Golden Teacher", tag: "Clásico", price: 60000, thumb: { shroom: true, colors: { cap: 0xffb300, stem: 0x2ee04a, gill: 0xff1a8c }, hue: 0.2, seed: 9, shape: { capR: 1.0, capH: 0.75, stemH: 1.4 } },
+    sci: "Psilocybe cubensis", desc: "Cepa Golden Teacher, conocida por sus sombreros dorados y por ser una de las variedades más populares y estables del mundo. Científicamente se le conoce como Psilocybe cubensis, variedad Golden Teacher.", specs: ["P. cubensis", "Cepa clásica", "Deshidratado"] },
 
   { id: "caps-micro", cat: "microdosis", name: "Cápsulas de microdosis", tag: "Ritual", price: 85000, art: "caps", thumb: { hue: 0.8, seed: 10 },
-    desc: "Cápsulas vegetales de dosificación uniforme, prácticas y discretas.", specs: ["Cápsula vegetal", "Frasco sellado", "Lote trazable"] },
+    sci: "Psilocybe cubensis", desc: "Cápsulas vegetales con hongo deshidratado y pulverizado, conocidas por ser la forma más práctica y discreta del ritual de microdosis. Elaboradas con Psilocybe cubensis.", specs: ["Cápsula vegetal", "Frasco sellado", "Lote trazable"] },
   { id: "choco", cat: "microdosis", name: "Chocolates de hongos", tag: "Gourmet", price: 45000, art: "choco", thumb: { hue: 0.05, seed: 11 },
-    desc: "Cacao colombiano con hongos, porcionado en onzas. Sabor y ritual en uno.", specs: ["Cacao 70%", "Barra porcionada", "Empaque térmico"] },
+    sci: "Psilocybe cubensis + Theobroma cacao", desc: "Chocolate de cacao colombiano con hongo, conocido por unir sabor y ritual en una barra porcionada. Elaborado con Psilocybe cubensis y cacao (Theobroma cacao).", specs: ["Cacao 70%", "Barra porcionada", "Empaque térmico"] },
 
   { id: "melena-polvo", cat: "medicinales", name: "Melena de León pulverizada", tag: "Funcional", price: 70000, art: "lion", thumb: { hue: 0.16, seed: 12 },
-    desc: "Polvo fino de Hericium erinaceus para café, batidos o comidas. Aliado de la concentración.", specs: ["Hericium erinaceus", "Polvo fino", "100 g"] },
+    sci: "Hericium erinaceus", desc: "Melena de León pulverizada, conocida por su forma de cascada de espinas blancas que recuerda a la melena de un león y estudiada por compuestos como las erinacinas y hericenonas. Científicamente, Hericium erinaceus.", specs: ["Hericium erinaceus", "Polvo fino", "100 g"] },
   { id: "melena-fruto", cat: "medicinales", name: "Melena de León fruto entero", tag: "Funcional", price: 55000, art: "lion", thumb: { hue: 0.3, seed: 13 },
-    desc: "El cuerpo fructífero completo, deshidratado. Para infusiones o cocina.", specs: ["Hericium erinaceus", "Fruto entero", "Deshidratado"] },
+    sci: "Hericium erinaceus", desc: "Melena de León en fruto entero deshidratado, conocida en la tradición asiática como alimento y tónico, ideal para infusiones o cocina. Científicamente se le conoce como Hericium erinaceus.", specs: ["Hericium erinaceus", "Fruto entero", "Deshidratado"] },
   { id: "melena-caps", cat: "medicinales", name: "Cápsulas de Melena de León", tag: "Diario", price: 80000, art: "caps", thumb: { hue: 0.42, seed: 14 },
-    desc: "Extracto en cápsulas para un consumo práctico todos los días.", specs: ["Cápsula vegetal", "60 unidades", "Sin aditivos"] },
+    sci: "Hericium erinaceus", desc: "Cápsulas de Melena de León, conocidas por ser la forma más cómoda de incluir este hongo funcional en el día a día. Científicamente, Hericium erinaceus.", specs: ["Cápsula vegetal", "60 unidades", "Sin aditivos"] },
 
   { id: "orellanas", cat: "comestibles", name: "Orellanas", tag: "Fresco", price: 25000, art: "oyster", thumb: { hue: 0.35, seed: 15 },
-    desc: "Pleurotus ostreatus frescas, de textura suave y sabor delicado. Cultivo propio.", specs: ["Pleurotus ostreatus", "500 g", "Cosecha de la semana"] },
+    sci: "Pleurotus ostreatus", desc: "Orellana u hongo ostra, conocida por su forma de abanico, su textura suave y su sabor delicado en la cocina. Científicamente se le conoce como Pleurotus ostreatus.", specs: ["Pleurotus ostreatus", "500 g", "Cosecha de la semana"] },
 ];
 
 /* ---------------- Ilustraciones vectoriales (productos que no son un hongo entero) ---------------- */
@@ -121,6 +121,7 @@ function cardHTML(p, i) {
     </button>
     <div class="card-body">
       <h4>${p.name}</h4>
+      <p class="sci">${p.sci}</p>
       <p class="desc">${p.desc}</p>
       <div class="card-foot">
         <span class="price">${money(p.price)}</span>
@@ -259,6 +260,7 @@ function openModal(id) {
   $("#mArt").innerHTML = artHTML(p);
   $("#mCat").textContent = CATEGORIES[p.cat].name;
   $("#mTitle").textContent = p.name;
+  $("#mSci").textContent = p.sci;
   $("#mDesc").textContent = p.desc;
   $("#mSpecs").innerHTML = p.specs.map((s) => `<li>${s}</li>`).join("");
   $("#mPrice").textContent = money(p.price);

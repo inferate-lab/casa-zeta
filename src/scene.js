@@ -104,8 +104,10 @@ export class Mushroom {
       uMelt: { value: 0 },
       uFloor: { value: 0 },
       uHeight: { value: stemH + capH },
-      uHue: { value: opts.hue ?? 0 },
-      uPale: { value: opts.pale ?? 0 },
+      uCap: { value: new THREE.Color(opts.cap ?? 0xff5a00) },
+      uStem: { value: new THREE.Color(opts.stem ?? 0x8a00ff) },
+      uGill: { value: new THREE.Color(opts.gill ?? 0xffe600) },
+      uDot: { value: new THREE.Color(opts.dot ?? 0x05030a) },
       uAlpha: { value: 1 },
       uSeed: { value: opts.seed ?? Math.random() * 10 },
     };
@@ -172,7 +174,7 @@ export class Mushroom {
 function makeBackground() {
   const uniforms = {
     uTime: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) }, uMouse: { value: new THREE.Vector2(0.5, 0.5) },
-    uScroll: { value: 0 }, uDim: { value: 0 }, uHue: { value: 0 }, uBand: { value: 0.6 }, uSeed: { value: 0 },
+    uScroll: { value: 0 }, uDim: { value: 0 }, uHue: { value: 0 }, uBand: { value: 1 }, uSeed: { value: 0 },
   };
   const mat = new THREE.ShaderMaterial({ vertexShader: bgVert, fragmentShader: bgFrag, uniforms, depthWrite: false, depthTest: false });
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat);
@@ -186,7 +188,7 @@ export function createExperience(canvas, { onHover } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !isMobile, alpha: false, powerPreference: "high-performance" });
   const PR = Math.min(window.devicePixelRatio, isMobile ? 1.5 : 1.75);
   renderer.setPixelRatio(PR);
-  renderer.setClearColor(0x050208, 1);
+  renderer.setClearColor(0x0b0c24, 1);
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
@@ -196,7 +198,7 @@ export function createExperience(canvas, { onHover } = {}) {
   scene.add(bg.mesh);
 
   // hongo protagonista
-  const hero = new Mushroom({ capR: 1.05, capH: 0.78, stemH: 1.35, stemR: 0.26, hue: 0.0, seed: 1.7 });
+  const hero = new Mushroom({ capR: 1.05, capH: 0.78, stemH: 1.35, stemR: 0.26, cap: 0xff5a00, stem: 0x8a00ff, gill: 0xffe600, seed: 1.7 });
   hero.group.scale.setScalar(isMobile ? 0.82 : 1.3);
   hero.base.set(isMobile ? 0.35 : 1.7, isMobile ? 1.55 : -0.35, 0);
   hero.group.position.copy(hero.base);
@@ -206,11 +208,20 @@ export function createExperience(canvas, { onHover } = {}) {
   const layout = isMobile
     ? [[-1.3, 1.4, -2, 0.45, 0.3], [1.4, -2.4, -1.5, 0.5, 0.55], [-1.2, -5.5, -1, 0.6, 0.15], [1.2, -8.6, -1.2, 0.55, 0.75], [-1.1, -11.5, -1.5, 0.5, 0.45]]
     : [[-4.6, 2.4, -3, 0.55, 0.3], [-2.1, -1.9, -1.2, 0.42, 0.55], [3.7, -3.2, -2, 0.6, 0.15], [-3.4, -5.6, -1.5, 0.7, 0.75], [3.2, -7.8, -1, 0.55, 0.45], [-3.1, -10.4, -1.8, 0.65, 0.9], [3.4, -12.6, -1.4, 0.5, 0.62]];
+  const POP = [
+    { cap: 0xff1a8c, stem: 0x00d5ff, gill: 0xffe600 },
+    { cap: 0xffe600, stem: 0x2ee04a, gill: 0xff1a8c },
+    { cap: 0x00d5ff, stem: 0xff1a8c, gill: 0x8a00ff },
+    { cap: 0xe4030c, stem: 0xf3f0ff, gill: 0xffe600 },
+    { cap: 0x2ee04a, stem: 0xffe600, gill: 0x00d5ff },
+    { cap: 0x8a00ff, stem: 0xff6a00, gill: 0x2ee04a },
+    { cap: 0xff6a00, stem: 0x00d5ff, gill: 0xe4030c },
+  ];
   const shrooms = [hero];
   layout.forEach(([x, y, z, s, hue], i) => {
     const m = new Mushroom({
       capR: 0.85 + Math.random() * 0.35, capH: 0.55 + Math.random() * 0.35, stemH: 0.9 + Math.random() * 0.7,
-      stemR: 0.18 + Math.random() * 0.08, flare: 0.05 + Math.random() * 0.2, hue, seed: i * 3.1,
+      stemR: 0.18 + Math.random() * 0.08, flare: 0.05 + Math.random() * 0.2, ...POP[i % POP.length], seed: i * 3.1 + hue,
       segments: isMobile ? 56 : 96,
     });
     m.group.scale.setScalar(s);
@@ -380,14 +391,14 @@ export function createThumbnailer(size = 480) {
   let current = null;
 
   return {
-    render({ hue = 0, pale = 0, seed = 0, shroom = true, shape = {}, band = 0.7 }) {
+    render({ hue = 0, seed = 0, shroom = true, shape = {}, band = 0.85, colors = {} }) {
       bg.uniforms.uHue.value = hue;
       bg.uniforms.uSeed.value = seed * 2.3;
       bg.uniforms.uBand.value = band;
       bg.uniforms.uTime.value = seed * 4;
       if (current) { scene.remove(current.group); current.mesh.geometry.dispose(); current.material.dispose(); current = null; }
       if (shroom) {
-        current = new Mushroom({ hue, pale, seed, segments: 96, ...shape });
+        current = new Mushroom({ seed, segments: 96, ...colors, ...shape });
         current.group.rotation.set(0.18, seed, -0.12);
         current.update(0, seed * 3);
         scene.add(current.group);
