@@ -105,24 +105,8 @@ Promise.all([minTime, thumbsDone]).then(() => {
     document.body.classList.add("ready");
     setTimeout(() => document.body.classList.add("settled"), 1800);
     setTimeout(() => pre.remove(), 1200);
-    ageGate();
   }, 300);
 });
-
-/* ---------------- Verificación de edad ---------------- */
-function ageGate() {
-  let ok = false;
-  try { ok = localStorage.getItem("cz-age") === "1"; } catch {}
-  if (ok) return;
-  $("#age").hidden = false;
-  lock();
-  $("#ageYes").addEventListener("click", () => {
-    try { localStorage.setItem("cz-age", "1"); } catch {}
-    $("#age").classList.add("out");
-    unlock();
-    setTimeout(() => ($("#age").hidden = true), 500);
-  }, { once: true });
-}
 
 /* ---------------- Revelados ---------------- */
 const io = new IntersectionObserver((entries) => {

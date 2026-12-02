@@ -23,7 +23,7 @@ export const LINES = {
 };
 
 export const CATEGORIES = {
-  cepas: { name: "Cepas", line: "mistica", sub: "Psilocybe cubensis deshidratados, empacados al vacío." },
+  cepas: { name: "Cepas", line: "mistica", sub: "Psilocybe cubensis deshidratados, empacados al vacío. Venta solo para mayores de edad." },
   microdosis: { name: "Microdosis", line: "mistica", sub: "Cápsulas y chocolates para tu ritual." },
   medicinales: { name: "Medicinales", line: "bienestar", sub: "Hongos funcionales para tu bienestar diario." },
   comestibles: { name: "Comestibles", line: "gourmet", sub: "Gourmet, frescos y llenos de sabor." },
