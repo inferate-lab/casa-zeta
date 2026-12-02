@@ -1,0 +1,12 @@
+{
+  "name": "casa-zeta",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Casa Zeta — tienda inmersiva 3D de hongos",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --minify --format=esm --target=es2020 --outfile=js/app.min.js",
+    "dev": "esbuild src/main.js --bundle --format=esm --sourcemap --outfile=js/app.min.js --watch --servedir=."
+  },
+  "dependencies": { "lenis": "^1.3.0", "three": "^0.187.0" },
+  "devDependencies": { "esbuild": "^0.28.2" }
+}

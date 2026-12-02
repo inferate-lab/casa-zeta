@@ -4,19 +4,25 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Casa Zeta — Hongos mágicos, medicinales y comestibles</title>
-  <meta name="description" content="Casa Zeta: kits de autocultivo, cepas deshidratadas, microdosis, chocolates, melena de león y orellanas. Pide fácil por WhatsApp." />
-  <meta name="theme-color" content="#07030f" />
+  <meta name="description" content="Casa Zeta: kits de autocultivo, cepas deshidratadas, microdosis, chocolates, melena de león y orellanas. Una experiencia inmersiva. Pide fácil por WhatsApp." />
+  <meta name="theme-color" content="#050208" />
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Fondo vivo -->
-  <div class="bg" aria-hidden="true">
-    <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
-    <div class="grain"></div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="fallback-bg" aria-hidden="true"></div>
+
+  <!-- Preloader -->
+  <div class="preloader" id="preloader" aria-hidden="true">
+    <div class="pre-inner">
+      <img src="assets/logo.svg" alt="" width="56" height="56" />
+      <span class="pre-num" id="preNum">00</span>
+      <span class="pre-txt">Cultivando la experiencia</span>
+    </div>
   </div>
 
   <!-- Navegación -->
@@ -26,72 +32,81 @@
       <span>Casa Zeta</span>
     </a>
     <nav class="nav-links" aria-label="Secciones">
-      <a href="#tienda" data-jump="kits">Kits</a>
-      <a href="#tienda" data-jump="cepas">Cepas</a>
-      <a href="#tienda" data-jump="microdosis">Microdosis</a>
-      <a href="#tienda" data-jump="medicinales">Medicinales</a>
-      <a href="#tienda" data-jump="comestibles">Comestibles</a>
+      <a href="#tienda" data-nav-cat="kits">Kits</a>
+      <a href="#tienda" data-nav-cat="cepas">Cepas</a>
+      <a href="#tienda" data-nav-cat="microdosis">Microdosis</a>
+      <a href="#tienda" data-nav-cat="medicinales">Medicinales</a>
+      <a href="#tienda" data-nav-cat="comestibles">Comestibles</a>
     </nav>
-    <button class="cart-btn" id="cartOpen" aria-label="Abrir carrito">
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 7Z"/><path d="M9 7V6a3 3 0 0 1 6 0v1"/></svg>
+    <button class="cart-btn" data-cart aria-label="Abrir carrito">
+      <span class="cart-label">Bolsa</span>
       <span class="badge" id="cartCount">0</span>
     </button>
+    <span class="progress" id="progress" aria-hidden="true"></span>
   </header>
 
   <main>
     <!-- HERO -->
     <section class="hero" id="inicio">
-      <p class="eyebrow reveal">Micología del futuro · Colombia</p>
-      <h1 class="hero-title reveal">Casa <span class="grad">Zeta</span></h1>
-      <p class="hero-sub reveal">Hongos mágicos, medicinales, terapéuticos y comestibles.<br />Cultivados con ciencia. Entregados con intención.</p>
-      <div class="hero-cta reveal">
-        <a href="#tienda" class="btn btn-primary">Explorar la tienda</a>
-        <a href="#nosotros" class="btn btn-ghost">Conocer más ›</a>
+      <div class="hero-copy">
+        <p class="eyebrow">Micología del futuro — Colombia</p>
+        <h1 class="hero-title">
+          <span class="line" data-split>Casa</span>
+          <span class="line outline" data-split>Zeta</span>
+        </h1>
+        <p class="hero-sub">Hongos mágicos, medicinales, terapéuticos y comestibles. Cultivados con ciencia, entregados con intención.</p>
+        <div class="hero-cta">
+          <a href="#tienda" class="btn btn-primary"><span>Entrar a la tienda</span></a>
+          <button class="btn btn-ghost" id="meltBtn" type="button">Derretir el hongo</button>
+        </div>
       </div>
-      <div class="hero-visual reveal" aria-hidden="true">
-        <div class="halo"></div>
-        <div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div>
-        <img src="assets/logo.svg" alt="" class="hero-logo" />
-        <span class="spore s1"></span><span class="spore s2"></span><span class="spore s3"></span><span class="spore s4"></span><span class="spore s5"></span>
-      </div>
+      <p class="hint"><span class="pulse"></span> Pasa el cursor o toca los hongos · haz clic para derretirlos</p>
+      <div class="scroll-cue" aria-hidden="true"><span></span>Desliza</div>
     </section>
 
-    <!-- BANDAS DESTACADAS estilo Apple -->
-    <section class="showcase">
-      <article class="tile tile-xl reveal" data-goto="kits">
-        <p class="eyebrow">Nuevo</p>
-        <h2>Kits de autocultivo.</h2>
-        <p class="lead">Tu propio ciclo de vida fúngico, en casa. Pequeño, mediano o grande.</p>
-        <span class="link">Ver kits ›</span>
-        <div class="tile-art art-kit" aria-hidden="true"></div>
-      </article>
-      <div class="tile-row">
-        <article class="tile reveal" data-goto="microdosis">
-          <p class="eyebrow">Ritual diario</p>
-          <h3>Microdosis &amp; chocolates.</h3>
-          <span class="link">Descubrir ›</span>
-          <div class="tile-art art-choco" aria-hidden="true"></div>
-        </article>
-        <article class="tile reveal" data-goto="medicinales">
-          <p class="eyebrow">Bienestar funcional</p>
-          <h3>Melena de León.</h3>
-          <span class="link">Descubrir ›</span>
-          <div class="tile-art art-lion" aria-hidden="true"></div>
-        </article>
+    <!-- Marquesina -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <span>Hongos mágicos ✦ Medicinales ✦ Terapéuticos ✦ Comestibles ✦ Autocultivo ✦ Microdosis ✦ </span>
+        <span>Hongos mágicos ✦ Medicinales ✦ Terapéuticos ✦ Comestibles ✦ Autocultivo ✦ Microdosis ✦ </span>
       </div>
+    </div>
+
+    <!-- Manifiesto -->
+    <section class="manifesto" id="nosotros">
+      <p class="eyebrow reveal">Manifiesto</p>
+      <p class="big" data-words>Creemos en el reino fungi como una puerta: hacia la mente, el cuerpo y la mesa. Cultivamos cada hongo en laboratorio limpio, lo deshidratamos con paciencia y te acompañamos en cada paso.</p>
     </section>
 
-    <!-- TIENDA -->
+    <!-- Categorías -->
+    <section class="cats">
+      <div class="cats-head">
+        <h2 class="section-title reveal">Explora<br /><span class="grad">el universo</span></h2>
+        <p class="section-sub reveal">Cinco mundos, un mismo origen.</p>
+      </div>
+      <div class="cat-list" id="catList"></div>
+      <div class="cat-preview" id="catPreview" aria-hidden="true"></div>
+    </section>
+
+    <!-- Pilares -->
+    <section class="pillars">
+      <div class="pillar reveal"><span class="pill-num grad">6</span><h4>Cepas cubensis</h4><p>Genética estable y seleccionada en cada lote.</p></div>
+      <div class="pillar reveal"><span class="pill-num grad">3</span><h4>Tamaños de kit</h4><p>Pequeño, mediano y grande para cosechar en casa.</p></div>
+      <div class="pillar reveal"><span class="pill-num grad">24h</span><h4>Asesoría humana</h4><p>Hablas con una persona por WhatsApp, no con un bot.</p></div>
+      <div class="pillar reveal"><span class="pill-num grad">∞</span><h4>Envío discreto</h4><p>Empaque neutro y sellado a todo el país.</p></div>
+    </section>
+
+    <!-- Tienda -->
     <section class="store" id="tienda">
-      <div class="store-head reveal">
-        <h2 class="section-title">La tienda.</h2>
-        <p class="section-sub">La mejor forma de encontrar tu hongo.</p>
+      <div class="store-head">
+        <p class="eyebrow reveal">La tienda</p>
+        <h2 class="section-title reveal">Encuentra<br /><span class="grad">tu hongo.</span></h2>
       </div>
-      <div class="chips" role="tablist" aria-label="Filtrar por categoría" id="chips">
+      <div class="chips" role="tablist" aria-label="Filtrar por categoría">
         <span class="chip-indicator" id="chipIndicator" aria-hidden="true"></span>
         <button class="chip" role="tab" data-cat="todos" aria-selected="true">Todo</button>
         <button class="chip" role="tab" data-cat="kits" aria-selected="false">Kits</button>
-        <button class="chip" role="tab" data-cat="cepas" aria-selected="false">Cepas mágicas</button>
+        <button class="chip" role="tab" data-cat="cepas" aria-selected="false">Cepas</button>
         <button class="chip" role="tab" data-cat="microdosis" aria-selected="false">Microdosis</button>
         <button class="chip" role="tab" data-cat="medicinales" aria-selected="false">Medicinales</button>
         <button class="chip" role="tab" data-cat="comestibles" aria-selected="false">Comestibles</button>
@@ -99,19 +114,12 @@
       <div class="grid" id="grid"></div>
     </section>
 
-    <!-- NOSOTROS -->
-    <section class="about" id="nosotros">
-      <div class="about-grid">
-        <div class="stat reveal"><span class="num grad">6</span><span>cepas cubensis seleccionadas</span></div>
-        <div class="stat reveal"><span class="num grad">3</span><span>tamaños de kit de autocultivo</span></div>
-        <div class="stat reveal"><span class="num grad">100%</span><span>cultivo propio y trazable</span></div>
-      </div>
-      <h2 class="section-title reveal">Ciencia, cuidado<br />y un poco de <span class="grad">magia</span>.</h2>
-      <p class="section-sub reveal">En Casa Zeta cultivamos en ambientes controlados, deshidratamos a baja temperatura y empacamos al vacío para conservar cada propiedad. Te acompañamos antes y después de tu compra.</p>
-      <div class="pillars">
-        <div class="pillar reveal"><h4>Laboratorio limpio</h4><p>Sustratos esterilizados y genética estable en cada lote.</p></div>
-        <div class="pillar reveal"><h4>Envío discreto</h4><p>Empaque neutro y sellado a todo el país.</p></div>
-        <div class="pillar reveal"><h4>Asesoría real</h4><p>Hablas con una persona por WhatsApp, no con un bot.</p></div>
+    <!-- CTA -->
+    <section class="cta">
+      <h2 class="cta-title reveal">¿Listo para<br />entrar al <span class="grad">mundo Zeta</span>?</h2>
+      <div class="cta-actions reveal">
+        <a href="#" class="btn btn-primary btn-lg" id="ctaWhats"><span>Hablemos por WhatsApp</span></a>
+        <button class="btn btn-ghost btn-lg" data-cart type="button">Ver mi bolsa</button>
       </div>
     </section>
   </main>
@@ -121,42 +129,38 @@
       <a href="#inicio" class="brand"><img src="assets/logo.svg" alt="" width="26" height="26" /><span>Casa Zeta</span></a>
       <p>Venta exclusiva para mayores de 18 años. Consulta la normativa vigente de tu ciudad. La información de este sitio no reemplaza el consejo de un profesional de la salud y no constituye una promesa de efectos terapéuticos.</p>
     </div>
-    <p class="copy">© <span id="year"></span> Casa Zeta. Todos los derechos reservados.</p>
+    <p class="copy">© <span id="year"></span> Casa Zeta</p>
   </footer>
 
-  <!-- CARRITO -->
+  <!-- Carrito -->
   <div class="overlay" id="overlay" hidden></div>
   <aside class="drawer" id="drawer" aria-label="Carrito de compras" aria-hidden="true">
     <div class="drawer-head">
       <h3>Tu bolsa</h3>
       <button class="icon-btn" id="cartClose" aria-label="Cerrar carrito">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
       </button>
     </div>
-    <div class="drawer-body" id="cartItems"></div>
+    <div class="drawer-body" id="cartItems" data-lenis-prevent></div>
     <div class="drawer-foot">
-      <label class="field">
-        <span>Nombre (opcional)</span>
-        <input type="text" id="custName" placeholder="¿Cómo te llamamos?" autocomplete="name" />
-      </label>
-      <label class="field">
-        <span>Ciudad (opcional)</span>
-        <input type="text" id="custCity" placeholder="Ej. Medellín" autocomplete="address-level2" />
-      </label>
+      <div class="fields">
+        <label class="field"><span>Nombre (opcional)</span><input type="text" id="custName" placeholder="¿Cómo te llamamos?" autocomplete="name" /></label>
+        <label class="field"><span>Ciudad (opcional)</span><input type="text" id="custCity" placeholder="Ej. Medellín" autocomplete="address-level2" /></label>
+      </div>
       <div class="total"><span>Total</span><strong id="cartTotal">$0</strong></div>
       <button class="btn btn-primary btn-block" id="checkout">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.5-.3Z"/></svg>
-        Solicitar por WhatsApp
+        <span>Solicitar por WhatsApp</span>
       </button>
-      <button class="btn-text" id="clearCart">Vaciar bolsa</button>
+      <button class="btn-text" id="clearCart" type="button">Vaciar bolsa</button>
     </div>
   </aside>
 
-  <!-- MODAL DE PRODUCTO -->
+  <!-- Modal de producto -->
   <div class="modal-wrap" id="modal" hidden>
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
       <button class="icon-btn modal-close" id="modalClose" aria-label="Cerrar">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
       </button>
       <div class="modal-art" id="mArt"></div>
       <div class="modal-info">
@@ -166,27 +170,28 @@
         <ul class="specs" id="mSpecs"></ul>
         <div class="modal-buy">
           <strong id="mPrice"></strong>
-          <button class="btn btn-primary" id="mAdd">Agregar a la bolsa</button>
+          <button class="btn btn-primary" id="mAdd"><span>Agregar a la bolsa</span></button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- VERIFICACIÓN DE EDAD -->
+  <!-- Verificación de edad -->
   <div class="age" id="age" hidden>
     <div class="age-card">
       <img src="assets/logo.svg" alt="" width="64" height="64" />
-      <h2>Bienvenido a Casa Zeta</h2>
+      <h2>Bienvenido a<br /><span class="grad">Casa Zeta</span></h2>
       <p>Este sitio está dirigido exclusivamente a personas mayores de 18 años.</p>
       <div class="age-actions">
-        <button class="btn btn-primary" id="ageYes">Soy mayor de 18</button>
+        <button class="btn btn-primary" id="ageYes"><span>Soy mayor de 18</span></button>
         <a class="btn btn-ghost" href="https://www.google.com">Salir</a>
       </div>
     </div>
   </div>
 
+  <div class="cursor" id="cursor" aria-hidden="true"><span id="cursorLabel"></span></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js"></script>
+  <script type="module" src="js/app.min.js"></script>
 </body>
 </html>

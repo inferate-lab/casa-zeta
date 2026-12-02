@@ -1,28 +1,34 @@
 # Casa Zeta 🍄
 
-Tienda web de Casa Zeta: kits de autocultivo, cepas deshidratadas, microdosis, chocolates, Melena de León y orellanas. Los pedidos se envían por WhatsApp.
+Tienda web inmersiva en 3D de Casa Zeta: kits de autocultivo, cepas deshidratadas, microdosis, chocolates, Melena de León y orellanas. Los pedidos se cierran por WhatsApp.
 
-Es un sitio estático (HTML + CSS + JS, sin dependencias), listo para GitHub Pages.
+## Experiencia
+- Fondo líquido psicodélico en WebGL (mármol arcoíris en movimiento) que se tuerce con el cursor
+- Hongos 3D procedurales que **se derriten donde los tocas** y se convierten en charco al hacer clic, luego se recomponen
+- La cámara viaja por la escena al hacer scroll (scroll suave con Lenis), con textos que se revelan letra a letra y palabra a palabra
+- Miniaturas 3D de cada producto generadas en el navegador
+- Carrito con cantidades, total y memoria; botón **Solicitar por WhatsApp** con el pedido ya escrito
+- Verificación de edad (+18), versión móvil, respeto a "movimiento reducido" y respaldo sin WebGL
 
-## Funciones
-- Catálogo por categorías con filtro y ficha de cada producto
-- Carrito con cantidades, total y memoria en el navegador
-- Botón **Solicitar por WhatsApp** que abre el chat con el pedido ya escrito
-- Pantalla de verificación de edad (+18)
-- Diseño adaptable a celular, con respeto a la preferencia de movimiento reducido
+## Configurar el WhatsApp y los precios
+Edita `src/store.js`:
+- `CONFIG.WHATSAPP`: número con indicativo (ej. `"573001234567"`) o enlace `https://wa.me/...`
+- `PRODUCTS`: nombres, descripciones, precios (COP) y características
 
-## Configurar el WhatsApp
-En `app.js`, al inicio:
+Después vuelve a generar el paquete:
 
-```js
-const CONFIG = {
-  WHATSAPP: "573001234567", // número con indicativo, o un enlace https://wa.me/...
-  ...
-};
+```bash
+npm install
+npm run build   # genera js/app.min.js
 ```
 
-## Editar productos y precios
-Todo el catálogo está en el arreglo `PRODUCTS` de `app.js`: nombre, descripción, precio (COP), etiqueta y características.
+## Estructura
+- `index.html`, `styles.css` — página y estilos
+- `src/shaders.js` — shaders GLSL (líquido psicodélico, hongo derretible, esporas)
+- `src/scene.js` — escena three.js, física del derretido, miniaturas 3D
+- `src/store.js` — catálogo, carrito y WhatsApp
+- `src/main.js` — preloader, scroll, revelados, cursor
+- `js/app.min.js` — paquete final (lo que carga la página)
 
 ## Publicar en GitHub Pages
 Settings → Pages → Source: *Deploy from a branch* → `main` / `(root)`.
