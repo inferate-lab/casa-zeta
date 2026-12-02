@@ -2,6 +2,7 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
 /* ---------------- Utilidades ---------------- */
 let seedState = 1;
@@ -175,24 +176,33 @@ function cluster(make, n, spread = 0.95, o = {}) {
   return g;
 }
 
-/** Enigma: masa coralina sin sombrero */
+/** Enigma: mutación sin sombrero ni velo, masa coralina / cerebral con tonos azulados */
 function enigma(o = {}) {
   const g = new THREE.Group();
-  const mat = phys({ map: speckleTexture("#ddd4c2", ["#b9ad96", "#7f98bd", "#efe9dc", "#a58e6c"], 5000, 3), roughness: 0.6, clearcoat: 0.1 });
-  const blobs = [[0, 0.5, 0, 0.55], [0.45, 0.35, 0.1, 0.4], [-0.42, 0.4, -0.05, 0.42], [0.1, 0.95, 0.05, 0.42], [0.2, 0.2, 0.4, 0.3], [-0.2, 0.22, 0.38, 0.3], [-0.05, 1.3, 0, 0.3], [0.38, 0.8, -0.12, 0.3]];
+  const mat = phys({ vertexColors: true, roughness: 0.55, clearcoat: 0.2, clearcoatRoughness: 0.45 });
+  const cA = new THREE.Color("#d9ccb2"), cB = new THREE.Color("#7f97c4"), cC = new THREE.Color("#a8916d"), tmp = new THREE.Color();
+  const blobs = [[0, 0.55, 0, 0.6], [0.5, 0.38, 0.12, 0.44], [-0.48, 0.42, -0.06, 0.46], [0.12, 1.02, 0.06, 0.44], [0.24, 0.22, 0.46, 0.32], [-0.26, 0.24, 0.42, 0.32], [-0.08, 1.38, 0, 0.3], [0.44, 0.84, -0.14, 0.32], [-0.42, 0.9, 0.1, 0.3], [0.05, 0.2, -0.45, 0.34]];
   blobs.forEach(([x, y, z, r], k) => {
-    const geo = new THREE.IcosahedronGeometry(r, 5);
-    const p = geo.attributes.position;
+    let geo = new THREE.IcosahedronGeometry(r, 6);
+    geo.deleteAttribute("normal"); geo.deleteAttribute("uv");
+    geo = mergeVertices(geo);
+    const p = geo.attributes.position, v = new THREE.Vector3(), cols = [];
     for (let i = 0; i < p.count; i++) {
-      const v = new THREE.Vector3(p.getX(i), p.getY(i), p.getZ(i));
-      const n = vnoise(v.x * 6 + k, v.y * 6, v.z * 6) * 0.13 + vnoise(v.x * 14, v.y * 14 + k, v.z * 14) * 0.04;
-      v.multiplyScalar(1 + n);
+      v.set(p.getX(i), p.getY(i), p.getZ(i));
+      const n1 = vnoise(v.x * 5 + k, v.y * 5, v.z * 5);
+      // pliegues tipo cerebro: crestas a partir de ruido
+      const ridge = 1 - Math.abs(vnoise(v.x * 9 + k * 3, v.y * 9, v.z * 9 + k));
+      v.multiplyScalar(1 + n1 * 0.12 + ridge * ridge * 0.07);
       p.setXYZ(i, v.x, v.y, v.z);
+      const blue = Math.max(0, vnoise(v.x * 3 + 7, v.y * 3 + k, v.z * 3) * 1.6 - 0.15);
+      tmp.copy(cA).lerp(cC, (1 - ridge) * 0.55).lerp(cB, Math.min(0.8, blue));
+      cols.push(tmp.r, tmp.g, tmp.b);
     }
+    geo.setAttribute("color", new THREE.Float32BufferAttribute(cols, 3));
     geo.computeVertexNormals();
     const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); g.add(m);
   });
-  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.38, 0.3, 32), mat); base.position.y = 0.1; g.add(base);
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.42, 0.28, 48), phys({ color: "#cdbb98", roughness: 0.7 })); base.position.y = 0.1; g.add(base);
   return g;
 }
 
@@ -326,27 +336,53 @@ function bottle({ glass = "#5a2a08", capColor = "#141414", label, capsA, capsB, 
   return g;
 }
 
-/** Barra de chocolate con empaque */
+/** Barra de chocolate premium: onzas con bisel, onza partida, migas, granos de cacao y empaque con foil */
 function chocolate() {
   const g = new THREE.Group();
-  const choc = phys({ color: "#3a1e12", roughness: 0.32, clearcoat: 0.6, clearcoatRoughness: 0.3 });
-  const base = new THREE.Mesh(new RoundedBoxGeometry(2.0, 0.1, 1.1, 2, 0.03), choc); base.position.y = 0.05; g.add(base);
-  for (let x = 0; x < 6; x++) for (let z = 0; z < 3; z++) {
-    if (x > 3) continue; // parte cubierta por el empaque
-    const sq = new THREE.Mesh(new RoundedBoxGeometry(0.29, 0.08, 0.31, 2, 0.03), choc);
-    sq.position.set(-0.84 + x * 0.33, 0.13, -0.35 + z * 0.35); g.add(sq);
+  const choc = phys({ color: "#2a130a", roughness: 0.26, clearcoat: 0.85, clearcoatRoughness: 0.18, sheen: 0.3, sheenColor: new THREE.Color("#7a4a30") });
+  const chocMatte = phys({ color: "#2f170c", roughness: 0.85 });
+  // barra base
+  const base = new THREE.Mesh(new RoundedBoxGeometry(2.1, 0.12, 1.26, 3, 0.04), choc); base.position.y = 0.06; g.add(base);
+  // onzas con bisel (4 x 3), la última columna fuera para la onza partida
+  for (let x = 0; x < 4; x++) for (let z = 0; z < 3; z++) {
+    const sq = new THREE.Mesh(new RoundedBoxGeometry(0.44, 0.1, 0.36, 4, 0.06), choc);
+    sq.position.set(-0.75 + x * 0.5, 0.16, -0.4 + z * 0.4); g.add(sq);
+    // pequeño logo en relieve (círculo)
+    const dot = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.012, 24), choc);
+    dot.position.set(-0.75 + x * 0.5, 0.215, -0.4 + z * 0.4); g.add(dot);
   }
-  const lbl = labelTexture({ bg: "#141743", fg: "#ffffff", accent: ["#EF3702", "#ff1a8c", "#8a00ff", "#00d5ff"], title: "CHOCOLATE", sub: "Cacao 70% con hongos", w: 1024, h: 560 });
-  const wrap = new THREE.Mesh(new RoundedBoxGeometry(0.78, 0.26, 1.18, 3, 0.05), [
-    phys({ color: "#141743", roughness: 0.4 }), phys({ color: "#141743", roughness: 0.4 }),
-    phys({ map: lbl, roughness: 0.4 }), phys({ color: "#141743", roughness: 0.4 }),
-    phys({ color: "#141743", roughness: 0.4 }), phys({ color: "#141743", roughness: 0.4 }),
-  ]);
-  wrap.position.set(0.66, 0.12, 0); g.add(wrap);
-  // una onza suelta
-  const piece = new THREE.Mesh(new RoundedBoxGeometry(0.29, 0.16, 0.31, 2, 0.03), choc);
-  piece.position.set(-0.6, 0.08, 0.95); piece.rotation.y = 0.5; g.add(piece);
-  g.rotation.x = 0.0;
+  // foil dorado arrugado bajo la barra (asoma por un lado)
+  const foilGeo = new THREE.PlaneGeometry(1.4, 1.5, 40, 40);
+  const fp = foilGeo.attributes.position;
+  for (let i = 0; i < fp.count; i++) fp.setZ(i, vnoise(fp.getX(i) * 6, fp.getY(i) * 6, 1) * 0.03 + vnoise(fp.getX(i) * 18, fp.getY(i) * 18, 3) * 0.01);
+  foilGeo.computeVertexNormals();
+  const foil = new THREE.Mesh(foilGeo, phys({ color: "#d7b25a", metalness: 1, roughness: 0.28, side: THREE.DoubleSide }));
+  foil.rotation.x = -Math.PI / 2; foil.position.set(1.0, 0.005, 0); foil.scale.set(0.8, 0.9, 1); g.add(foil);
+  // empaque de papel con la etiqueta de la marca
+  const lbl = labelTexture({ bg: "#141743", fg: "#ffffff", accent: ["#EF3702", "#ff1a8c", "#8a00ff", "#00d5ff"], title: "CHOCOLATE", sub: "Cacao colombiano 70% · con hongos", w: 1024, h: 600 });
+  const paper = phys({ color: "#141743", roughness: 0.5 });
+  const wrap = new THREE.Mesh(new RoundedBoxGeometry(0.9, 0.3, 1.36, 3, 0.05), [paper, paper, phys({ map: lbl, roughness: 0.45 }), paper, paper, paper]);
+  wrap.position.set(1.45, 0.15, 0); g.add(wrap);
+  // onza partida con borde irregular
+  const brokenGeo = new RoundedBoxGeometry(0.44, 0.2, 0.36, 4, 0.05);
+  const bp = brokenGeo.attributes.position;
+  for (let i = 0; i < bp.count; i++) { const x = bp.getX(i); if (x > 0.12) { bp.setX(i, x + vnoise(bp.getY(i) * 20, bp.getZ(i) * 20, 2) * 0.05); bp.setY(i, bp.getY(i) + vnoise(bp.getZ(i) * 25, 1, 1) * 0.02); } }
+  brokenGeo.computeVertexNormals();
+  const broken = new THREE.Mesh(brokenGeo, [choc, chocMatte, choc, choc, choc, choc]);
+  broken.position.set(-0.55, 0.1, 1.05); broken.rotation.set(0.05, 0.6, 0.12); g.add(broken);
+  // migas
+  for (let i = 0; i < 9; i++) {
+    const c = new THREE.Mesh(new THREE.IcosahedronGeometry(0.025 + rand() * 0.03, 0), chocMatte);
+    c.position.set(-0.9 + rand() * 0.9, 0.02, 0.8 + rand() * 0.6); c.rotation.set(rand() * 3, rand() * 3, rand() * 3); g.add(c);
+  }
+  // granos de cacao
+  const bean = phys({ color: "#5b2e1a", roughness: 0.55, clearcoat: 0.3 });
+  [[-1.25, 0.95, 0.4], [-1.05, 1.2, 1.9], [0.35, 1.15, 2.6], [-1.35, 0.55, 0.9]].forEach(([x, z, r]) => {
+    const b2 = new THREE.Mesh(new THREE.SphereGeometry(0.12, 24, 16), bean);
+    b2.scale.set(1, 0.55, 0.7); b2.position.set(x, 0.065, z); b2.rotation.y = r; g.add(b2);
+    const line = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.006, 6, 30, Math.PI), phys({ color: "#3a1c0f", roughness: 0.7 }));
+    line.rotation.set(-Math.PI / 2, 0, r); line.position.set(x, 0.12, z); line.scale.set(1, 0.7, 1); g.add(line);
+  });
   return g;
 }
 
@@ -417,35 +453,72 @@ function honey() {
   return g;
 }
 
-/** Kit de esporas: jeringas en bandeja con tarjeta de marca */
+/** Kit de esporas: jeringa con solución de esporas + placa de Petri con agar y micelio */
+function syringe(liquid = "#3c3346") {
+  const s = new THREE.Group();
+  const clear = phys({ color: "#ffffff", roughness: 0.04, transparent: true, opacity: 0.38, clearcoat: 1, side: THREE.DoubleSide });
+  const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 1.1, 40, 1, true), clear); s.add(barrel);
+  const liq = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.088, 0.7, 32), phys({ color: liquid, roughness: 0.15, transparent: true, opacity: 0.82, clearcoat: 1 }));
+  liq.position.y = -0.18; s.add(liq);
+  // marcas de graduación
+  for (let i = 0; i < 9; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.006, i % 2 ? 0.05 : 0.09), phys({ color: "#222", roughness: 0.6 })); m.position.set(0.101, -0.45 + i * 0.1, 0); s.add(m); }
+  const rubber = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.05, 32), phys({ color: "#1d1d1d", roughness: 0.5 })); rubber.position.y = 0.19; s.add(rubber);
+  const plunger = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.6, 12), phys({ color: "#f1f3f5", roughness: 0.35 })); plunger.position.y = 0.5; s.add(plunger);
+  const thumb = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.03, 40), phys({ color: "#f1f3f5", roughness: 0.35 })); thumb.position.y = 0.81; s.add(thumb);
+  const flange = new THREE.Mesh(new RoundedBoxGeometry(0.42, 0.03, 0.16, 2, 0.01), phys({ color: "#ffffff", roughness: 0.25, transparent: true, opacity: 0.7 })); flange.position.y = 0.55; s.add(flange);
+  const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.05, 0.12, 20), clear); tip.position.y = -0.61; s.add(tip);
+  const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.08, 20), phys({ color: "#EF3702", roughness: 0.4 })); hub.position.y = -0.7; s.add(hub);
+  const needle = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.42, 8), phys({ color: "#c9ced4", metalness: 1, roughness: 0.2 })); needle.position.y = -0.95; s.add(needle);
+  return s;
+}
+function petri() {
+  const g = new THREE.Group();
+  const glass = phys({ color: "#ffffff", roughness: 0.03, transparent: true, opacity: 0.3, clearcoat: 1, side: THREE.DoubleSide });
+  const R = 0.62;
+  const dish = new THREE.Mesh(new THREE.CylinderGeometry(R, R, 0.14, 64, 1, true), glass); dish.position.y = 0.07; g.add(dish);
+  const bottom = new THREE.Mesh(new THREE.CylinderGeometry(R, R, 0.012, 64), glass); bottom.position.y = 0.006; g.add(bottom);
+  // agar ámbar translúcido
+  const agar = new THREE.Mesh(new THREE.CylinderGeometry(R - 0.015, R - 0.015, 0.07, 64), phys({ color: "#e6c779", roughness: 0.18, transparent: true, opacity: 0.88, clearcoat: 1, clearcoatRoughness: 0.1 }));
+  agar.position.y = 0.045; g.add(agar);
+  // micelio blanco creciendo desde el centro (rizomorfo)
+  const myc = new THREE.Group();
+  const white = phys({ color: "#fbfaf6", roughness: 0.95, sheen: 1, sheenColor: new THREE.Color("#ffffff") });
+  const blob = new THREE.CylinderGeometry(0.32, 0.36, 0.03, 64, 1);
+  const bp = blob.attributes.position;
+  for (let i = 0; i < bp.count; i++) { const x = bp.getX(i), z = bp.getZ(i), a = Math.atan2(z, x), r = Math.hypot(x, z); const k = 1 + 0.25 * vnoise(Math.cos(a) * 3, Math.sin(a) * 3, 2) + 0.12 * Math.sin(a * 9); bp.setX(i, x * k); bp.setZ(i, z * k); if (bp.getY(i) > 0) bp.setY(i, bp.getY(i) + 0.012 * (1 - r / 0.4)); }
+  blob.computeVertexNormals();
+  const mm = new THREE.Mesh(blob, white); mm.position.set(0.05, 0.095, -0.02); myc.add(mm);
+  // filamentos radiales
+  for (let i = 0; i < 70; i++) {
+    const a = rand() * Math.PI * 2, len = 0.08 + rand() * 0.16;
+    const f = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.006, len, 5), white);
+    const r0 = 0.3 + rand() * 0.08;
+    f.position.set(0.05 + Math.cos(a) * (r0 + len / 2), 0.088, -0.02 + Math.sin(a) * (r0 + len / 2));
+    f.rotation.set(Math.PI / 2, 0, -a + Math.PI / 2); myc.add(f);
+  }
+  g.add(myc);
+  // etiqueta en la placa
+  const tag = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.1), phys({ map: labelTexture({ bg: "#ffffff", fg: "#141743", title: "P. cubensis", sub: "Agar · Lote 01", w: 512, h: 180, dark: false }), roughness: 0.6 }));
+  tag.position.set(0, 0.075, R + 0.002); g.add(tag);
+  // tapa apoyada
+  const lid = new THREE.Group();
+  const lidSide = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.03, R + 0.03, 0.1, 64, 1, true), glass); lidSide.position.y = 0.05; lid.add(lidSide);
+  const lidTop = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.03, R + 0.03, 0.012, 64), glass); lidTop.position.y = 0.1; lid.add(lidTop);
+  lid.position.set(-0.78, 0.3, -0.5); lid.rotation.set(0.2, 0.3, 1.05); g.add(lid);
+  return g;
+}
 function sporeKit() {
   const g = new THREE.Group();
-  const tray = new THREE.Mesh(new RoundedBoxGeometry(2.0, 0.14, 1.2, 3, 0.05), phys({ color: "#f4f6f5", roughness: 0.6 }));
-  tray.position.y = 0.07; g.add(tray);
-  const syringe = (z, liquid) => {
-    const s = new THREE.Group();
-    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 1.0, 32, 1, true), phys({ color: "#ffffff", roughness: 0.05, transparent: true, opacity: 0.45, clearcoat: 1 }));
-    s.add(barrel);
-    const liq = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.62, 32), phys({ color: liquid, roughness: 0.2, transparent: true, opacity: 0.85 }));
-    liq.position.y = -0.17; s.add(liq);
-    const plunger = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.5, 12), phys({ color: "#e9ecef", roughness: 0.4 })); plunger.position.y = 0.7; s.add(plunger);
-    const thumb = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.03, 32), phys({ color: "#e9ecef", roughness: 0.4 })); thumb.position.y = 0.95; s.add(thumb);
-    const flange = new THREE.Mesh(new RoundedBoxGeometry(0.32, 0.03, 0.14, 2, 0.01), phys({ color: "#ffffff", roughness: 0.3 })); flange.position.y = 0.5; s.add(flange);
-    const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.05, 0.1, 16), phys({ color: "#ffffff", roughness: 0.3 })); tip.position.y = -0.55; s.add(tip);
-    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.035, 0.42, 16), phys({ color: "#EF3702", roughness: 0.4 })); cap.position.y = -0.8; s.add(cap);
-    s.rotation.z = Math.PI / 2; s.position.set(0, 0.24, z);
-    return s;
-  };
-  g.add(syringe(-0.25, "#4a3f55"), syringe(0.12, "#4a3f55"));
-  const card = labelTexture({ bg: "#141743", fg: "#ffffff", accent: ["#28B77F", "#D1DA77", "#EF3702"], title: "KIT DE ESPORAS", sub: "Psilocybe cubensis · Autocultivo" });
-  const label = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.56), phys({ map: card, roughness: 0.5 }));
-  label.rotation.x = -Math.PI / 2 + 0.0; label.position.set(0, 0.145, 0.42); label.scale.set(1, 0.6, 1);
-  g.add(label);
+  const p = petri(); p.position.set(-0.35, 0, 0); g.add(p);
+  const s1 = syringe(); s1.rotation.set(Math.PI / 2, 0, -0.35 - Math.PI / 2); s1.position.set(0.8, 0.11, 0.45); g.add(s1);
+  // caja / tarjeta de marca detrás
+  const card = labelTexture({ bg: "#141743", fg: "#ffffff", accent: ["#28B77F", "#D1DA77", "#EF3702"], title: "KIT DE ESPORAS", sub: "Jeringa 10 ml · Psilocybe cubensis" });
+  const box = new THREE.Mesh(new RoundedBoxGeometry(1.5, 0.95, 0.12, 3, 0.03), [phys({ color: "#141743" }), phys({ color: "#141743" }), phys({ color: "#141743" }), phys({ color: "#141743" }), phys({ map: card, roughness: 0.45 }), phys({ color: "#141743" })]);
+  box.position.set(0.45, 0.47, -0.72); box.rotation.set(-0.1, -0.25, 0); g.add(box);
   // toallitas con alcohol
-  for (let i = 0; i < 2; i++) { const pad = new THREE.Mesh(new RoundedBoxGeometry(0.34, 0.03, 0.34, 2, 0.01), phys({ color: "#ffffff", roughness: 0.5 })); pad.position.set(0.72 - i * 0.05, 0.16 + i * 0.03, -0.38); pad.rotation.y = i * 0.3; g.add(pad); }
-  // inclinado hacia la cámara, como foto de producto
-  const w = new THREE.Group(); g.rotation.x = 0.75; g.position.set(0, 0.5, 0); w.add(g);
-  return w;
+  const pad = new THREE.Mesh(new RoundedBoxGeometry(0.32, 0.02, 0.32, 2, 0.01), phys({ map: labelTexture({ bg: "#ffffff", fg: "#1f6fbf", title: "ALCOHOL", sub: "70%", w: 512, h: 512, dark: false }), roughness: 0.5 }));
+  pad.position.set(1.05, 0.012, 0.0); pad.rotation.y = 0.4; g.add(pad);
+  return g;
 }
 
 /* ---------------- Fondos por línea de marca ---------------- */
@@ -540,12 +613,12 @@ export function createStudio(size = 640) {
     shadow.material.opacity = t.ground;
   }
 
-  function frame(m, aspect = 1) {
+  function frame(m, aspect = 1, zoom = 1, lift = 0.42) {
     box.setFromObject(m); box.getCenter(center); box.getSize(dims);
     const radius = Math.max(dims.x, dims.y * 1.05, dims.z) * 0.62;
-    const dist = radius / Math.sin((cam.fov * Math.PI / 180) / 2) * (aspect < 1 ? 1.25 / aspect : 1.05);
+    const dist = radius / Math.sin((cam.fov * Math.PI / 180) / 2) * (aspect < 1 ? 1.25 / aspect : 1.05) / zoom;
     cam.aspect = aspect; cam.updateProjectionMatrix();
-    cam.position.set(center.x + dist * 0.22, center.y + dist * 0.42, center.z + dist * 0.9);
+    cam.position.set(center.x + dist * 0.22, center.y + dist * lift, center.z + dist * 0.9);
     cam.lookAt(center.x, center.y * 0.92, center.z);
     shadow.scale.set(Math.max(dims.x, dims.z) * 1.6, Math.max(dims.x, dims.z) * 1.3, 1);
     shadow.position.set(center.x, 0.002, center.z);
@@ -565,7 +638,7 @@ export function createStudio(size = 640) {
       r.setSize(size, size, false);
       use(p);
       model.rotation.y = p.thumb?.rot ?? 0.4;
-      frame(model, 1);
+      frame(model, 1, p.thumb?.zoom ?? 1, p.thumb?.lift ?? 0.42);
       r.render(scene, cam);
       return canvas.toDataURL("image/webp", 0.9);
     },
@@ -573,7 +646,7 @@ export function createStudio(size = 640) {
     live(p, container) {
       use(p);
       container.appendChild(canvas);
-      const fit = () => { const w = container.clientWidth, h = container.clientHeight; r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.setSize(w, h, false); frame(model, w / h); };
+      const fit = () => { const w = container.clientWidth, h = container.clientHeight; r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.setSize(w, h, false); frame(model, w / h, p.thumb?.zoom ?? 1, p.thumb?.lift ?? 0.42); };
       fit();
       let rotY = 0.4, vel = 0.004, dragging = false, lastX = 0, alive = true;
       const down = (e) => { dragging = true; lastX = e.clientX; canvas.setPointerCapture(e.pointerId); };

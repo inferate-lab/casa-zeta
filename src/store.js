@@ -21,6 +21,7 @@ const WM = (file, author, lic) => {
   return { src: `${base}?width=1400`, thumb: `${base}?width=800`, credit: `Foto: ${author} · ${lic} · Wikimedia Commons` };
 };
 const US = (id, author) => ({ src: `https://images.unsplash.com/${id}?fm=jpg&q=75&w=1400&auto=format&fit=crop`, thumb: `https://images.unsplash.com/${id}?fm=jpg&q=72&w=800&h=800&auto=format&fit=crop`, credit: `Foto: ${author} · Unsplash` });
+const REN = (src) => ({ src, thumb: src, credit: "Render 3D Casa Zeta", render: true });
 const AI = (src) => ({ src, thumb: src, credit: "Imagen ilustrativa de producto", ai: true });
 const PH = {
   frascos: OWN("assets/products/cultivo-frascos.jpg"),
@@ -82,27 +83,27 @@ export const PRODUCTS = [
   { id: "kit-l", cat: "kits", name: "Kit Grande", tag: "Pro", price: 280000, img: "", photos: [PH.growbox, PH.frascos], thumb: { seed: 3, rot: 0.4 },
     sci: "Psilocybe cubensis", desc: "Kit de autocultivo grande de Psilocybe cubensis, pensado para cultivadores con experiencia que buscan cosechas abundantes y continuas.",
     specs: ["4 bloques de sustrato", "Monotub ventilado", "Higrómetro", "Asesoría prioritaria"] },
-  { id: "kit-esporas", cat: "kits", name: "Kit de esporas para autocultivo", tag: "Nuevo", price: 60000, img: "", photos: [PH.gtPins, PH.syringe], thumb: { seed: 16, rot: 0.35 },
-    sci: "Psilocybe cubensis", desc: "Kit de esporas de Psilocybe cubensis, conocido por ser el punto de partida del cultivo: incluye jeringa con esporas en solución estéril para inocular tu propio sustrato y empezar desde cero.",
+  { id: "kit-esporas", cat: "kits", name: "Kit de esporas para autocultivo", tag: "Nuevo", price: 60000, img: "", photos: [REN("assets/products/render-kit-esporas.webp"), PH.syringe], thumb: { seed: 16, rot: 0.2, zoom: 1.4, lift: 0.6 },
+    sci: "Psilocybe cubensis", desc: "Kit de esporas de Psilocybe cubensis, conocido por ser el punto de partida del cultivo desde cero: incluye jeringa de 10 ml con esporas en solución estéril, placa de Petri con agar nutritivo para germinar y verificar la pureza, y toallitas con alcohol para trabajar en condiciones asépticas.",
     specs: ["Jeringa con esporas", "Aguja estéril", "Toallitas con alcohol", "Guía de inoculación"] },
 
   { id: "golden-teacher", cat: "cepas", name: "Golden Teacher", tag: "Destacado", featured: true, price: 60000, img: "", photos: [PH.gt1, PH.gt2], thumb: { seed: 9, rot: 0.3 },
-    sci: "Psilocybe cubensis", desc: "Cepa Golden Teacher, conocida por sus sombreros dorados y por ser una de las variedades más populares y estables del mundo. Científicamente se le conoce como Psilocybe cubensis, variedad Golden Teacher.", specs: ["P. cubensis", "Cepa clásica", "Deshidratado"] },
+    sci: "Psilocybe cubensis", desc: "Cepa Golden Teacher, conocida por sus sombreros de tono dorado a caramelo y por ser una de las variedades más populares y estables. Circula al menos desde los años 80 y su origen exacto se desconoce. Científicamente se le conoce como Psilocybe cubensis, variedad Golden Teacher.", specs: ["P. cubensis", "Cepa clásica", "Deshidratado"] },
   { id: "hillbilly", cat: "cepas", name: "Hillbilly", tag: "Cepa", price: 60000, img: "", photos: [PH.portrait, PH.growbox], thumb: { seed: 4, rot: 0.8 },
-    sci: "Psilocybe cubensis", desc: "Cepa Hillbilly, conocida por su resistencia a la contaminación y su colonización rápida. Científicamente se le conoce como Psilocybe cubensis, variedad Hillbilly.", specs: ["P. cubensis", "Deshidratado", "Empaque al vacío"] },
-  { id: "enigma", cat: "cepas", name: "Enigma", tag: "Rara", price: 75000, img: "", photos: [PH.cluster, PH.indoor], thumb: { seed: 5, rot: 0.2 },
-    sci: "Psilocybe cubensis", desc: "Cepa Enigma, conocida por ser una mutación que no forma sombrero ni velo y crece en masas parecidas a un coral o un cerebro. Científicamente, Psilocybe cubensis, variedad Enigma.", specs: ["P. cubensis", "Mutación sin velo", "Deshidratado"] },
+    sci: "Psilocybe cubensis", desc: "Cepa Hillbilly, recolectada en Arkansas (EE. UU.) a finales de los 90, conocida por su resistencia a la contaminación, su colonización rápida y sus sombreros grandes sobre tallos cortos y gruesos. Científicamente se le conoce como Psilocybe cubensis, variedad Hillbilly.", specs: ["P. cubensis", "Deshidratado", "Empaque al vacío"] },
+  { id: "enigma", cat: "cepas", name: "Enigma", tag: "Rara", price: 75000, img: "", photos: [REN("assets/products/render-enigma.webp")], thumb: { seed: 5, rot: 0.2, zoom: 1.08 },
+    sci: "Psilocybe cubensis", desc: "Cepa Enigma, conocida por ser una mutación de Tidal Wave (Penis Envy × B+) que no forma sombrero ni velo: crece en masas densas parecidas a un coral o un cerebro y casi no produce esporas, por lo que se propaga por clonación. Científicamente, Psilocybe cubensis, variedad Enigma.", specs: ["P. cubensis", "Mutación sin sombrero", "Deshidratado"] },
   { id: "albino", cat: "cepas", name: "Albino", tag: "Cepa", price: 70000, img: "", photos: [PH.albino], thumb: { seed: 6, rot: 0.6 },
-    sci: "Psilocybe cubensis", desc: "Cepa Albino, conocida por su color blanco casi translúcido, causado por la ausencia de pigmento. Científicamente se le conoce como Psilocybe cubensis, variedad albina.", specs: ["P. cubensis", "Leucístico", "Deshidratado"] },
-  { id: "blue-vuitton", cat: "cepas", name: "Blue Vuitton", tag: "Premium", price: 80000, img: "", photos: [PH.indoor, PH.portrait], thumb: { seed: 7, rot: 0.5 },
-    sci: "Psilocybe cubensis", desc: "Cepa Blue Vuitton, conocida entre coleccionistas por su presencia llamativa y los tonos azulados que toma al manipularla. Científicamente, Psilocybe cubensis, variedad Blue Vuitton.", specs: ["P. cubensis", "Edición premium", "Deshidratado"] },
+    sci: "Psilocybe cubensis", desc: "Cepa Albino, conocida por su color blanco casi translúcido. En realidad la mayoría de estas cepas son leucísticas (pierden pigmento, pero no del todo), no albinas verdaderas. Científicamente se le conoce como Psilocybe cubensis, variedad albina.", specs: ["P. cubensis", "Leucístico", "Deshidratado"] },
+  { id: "blue-vuitton", cat: "cepas", name: "Bluey Vuitton", tag: "Premium", price: 80000, img: "", photos: [PH.indoor, PH.portrait], thumb: { seed: 7, rot: 0.5 },
+    sci: "Psilocybe cubensis", desc: "Cepa Bluey Vuitton, desarrollada por el cultivador Silly Cybin, conocida por su intenso azulado al manipularla y por sus tallos gruesos. Científicamente, Psilocybe cubensis, variedad Bluey Vuitton.", specs: ["P. cubensis", "Edición premium", "Deshidratado"] },
   { id: "nutcracker", cat: "cepas", name: "Nutcracker", tag: "Cepa", price: 65000, img: "", photos: [PH.thai, PH.gt2], thumb: { seed: 8, rot: 0.9 },
-    sci: "Psilocybe cubensis", desc: "Cepa Nutcracker, conocida por sus cuerpos fructíferos grandes y densos, de sombrero carnoso color caramelo. Científicamente, Psilocybe cubensis, variedad Nutcracker.", specs: ["P. cubensis", "Fructificación densa", "Deshidratado"] },
+    sci: "Psilocybe cubensis", desc: "Cepa Nutcracker, una variedad relativamente nueva, conocida por sus sombreros con grietas y fisuras (de ahí su nombre, «cascanueces») y sus cuerpos fructíferos densos. Científicamente, Psilocybe cubensis, variedad Nutcracker.", specs: ["P. cubensis", "Fructificación densa", "Deshidratado"] },
 
   { id: "caps-micro", cat: "microdosis", name: "Cápsulas de microdosis", tag: "Ritual", price: 85000, img: "", photos: [PH.aiMicro, PH.bottle], thumb: { seed: 10, rot: 0.15 },
     sci: "Psilocybe cubensis", desc: "Cápsulas vegetales con hongo deshidratado y pulverizado, conocidas por ser la forma más práctica y discreta del ritual de microdosis. La psilocibina, el compuesto del hongo, se investiga hoy en ensayos clínicos para la depresión y otros tratamientos de salud mental.", specs: ["Cápsula vegetal", "Frasco sellado", "Lote trazable"],
     uses: ["Apoyo al estado de ánimo: la psilocibina se estudia en ensayos clínicos para la depresión resistente al tratamiento, con resultados positivos en fase 3", "También se investiga en ansiedad, adicciones y otros procesos terapéuticos", "Quienes hacen microdosis buscan sobre todo ánimo, enfoque y creatividad en el día a día", "La evidencia sobre microdosis específicamente aún es limitada: no reemplaza un tratamiento médico. Si tomas antidepresivos u otros medicamentos, consulta antes a un profesional"] },
-  { id: "choco", cat: "microdosis", name: "Chocolates de hongos", tag: "Destacado", featured: true, price: 45000, img: "", photos: [PH.choco], thumb: { seed: 11, rot: -0.5 },
+  { id: "choco", cat: "microdosis", name: "Chocolates de hongos", tag: "Destacado", featured: true, price: 45000, img: "", photos: [REN("assets/products/render-choco.webp")], thumb: { seed: 11, rot: -0.45, zoom: 1.45, lift: 0.75 },
     sci: "Psilocybe cubensis + Theobroma cacao", desc: "Chocolate de cacao colombiano con hongo, conocido por unir sabor y ritual en una barra porcionada. Elaborado con Psilocybe cubensis y cacao (Theobroma cacao).", specs: ["Cacao 70%", "Barra porcionada", "Empaque térmico"] },
   { id: "miel", cat: "microdosis", name: "Miel de abeja con hongos", tag: "Nuevo", price: 50000, img: "", photos: [PH.honey], thumb: { seed: 17, rot: 0.25 },
     sci: "Psilocybe cubensis + miel de Apis mellifera", desc: "Miel de abeja pura infusionada con hongo, conocida por ser una forma suave y natural de llevar el ritual a tu día: en una cucharadita, sola, en infusiones o con frutas.",
@@ -358,7 +359,7 @@ function showStage(p, mode, idx = 0) {
   const list = photosOf(p), ph = list[idx] || list[0];
   if (!ph) return;
   stage.innerHTML = `<img class="real-photo" src="${ph.src}" alt="" referrerpolicy="no-referrer"/>
-    <span class="photo-badge">${ph.own ? "Foto real Casa Zeta" : ph.ai ? "Imagen ilustrativa" : p.cat === "experiencias" ? "Destino cercano" : "Foto de referencia"}</span>
+    <span class="photo-badge">${ph.own ? "Foto real Casa Zeta" : ph.render ? "Representación 3D" : ph.ai ? "Imagen ilustrativa" : p.cat === "experiencias" ? "Destino cercano" : "Foto de referencia"}</span>
     ${ph.credit && !ph.own && !ph.ai ? `<span class="photo-credit">${esc(ph.credit)}</span>` : ""}`;
   stage.style.setProperty("--bgimg", `url("${ph.src}")`);
   $$(".photo-thumbs button", art).forEach((b, i) => b.classList.toggle("on", i === idx));
