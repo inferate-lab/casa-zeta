@@ -4,9 +4,14 @@
   "private": true,
   "description": "Casa Zeta — tienda inmersiva 3D de hongos",
   "scripts": {
-    "build": "esbuild src/main.js --bundle --minify --format=esm --target=es2020 --outfile=js/app.min.js",
+    "build": "esbuild src/main.js --bundle --minify --format=esm --target=es2020 --outfile=js/app.min.js && node -e \"const f=require('fs'),v=Date.now();let h=f.readFileSync('index.html','utf8');h=h.replace(/styles\\.css(\\?v=\\d+)?/,'styles.css?v='+v).replace(/app\\.min\\.js(\\?v=\\d+)?/,'app.min.js?v='+v);f.writeFileSync('index.html',h)\"",
     "dev": "esbuild src/main.js --bundle --format=esm --sourcemap --outfile=js/app.min.js --watch --servedir=."
   },
-  "dependencies": { "lenis": "^1.3.0", "three": "^0.187.0" },
-  "devDependencies": { "esbuild": "^0.28.2" }
+  "dependencies": {
+    "lenis": "^1.3.0",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
 }
