@@ -655,3 +655,42 @@ main a, main button, main input, main .card, main .chips, main .pillar, main .gr
 .img-fallback { position: absolute; inset: 0; display: grid; place-items: center; background: radial-gradient(circle at 40% 35%, rgba(255,255,255,0.35), transparent 60%), linear-gradient(160deg, var(--c-bg, #1a1030), #0b0c24); }
 .img-fallback::after { content: ""; width: 34%; aspect-ratio: 1; background: url("assets/logo.svg") center / contain no-repeat; opacity: 0.6; }
 .theme-nature .img-fallback { background: linear-gradient(160deg, #cfe0bf, #8fb07a); }
+
+/* =================== v6: proporciones, fondo limpio, destinos =================== */
+/* secciones de marca/tienda con fondo sólido: lo psicodélico queda en la portada */
+[data-calm] { isolation: isolate; }
+[data-calm]::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 100vw; transform: translateX(-50%); background: #0b0c24; z-index: -1; pointer-events: none; }
+.wellness[data-calm]::before, .trips[data-calm]::before { display: none; }
+.store[data-calm]::before { background: linear-gradient(180deg, #0b0c24, #0f1130); }
+
+/* tarjetas: foto cuadrada, descripción breve */
+.card .desc { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.art img { object-position: center; }
+
+/* detalle: marco cuadrado fijo, foto completa sobre fondo desenfocado */
+.modal { align-items: start; }
+.modal-art { min-height: 0 !important; aspect-ratio: 1 / 1; position: sticky; top: 0; align-self: start; }
+.modal-art .stage { overflow: hidden; background: #111; }
+.modal-art .stage::before { content: ""; position: absolute; inset: -30px; background: var(--bgimg) center / cover no-repeat; filter: blur(28px) saturate(1.1) brightness(0.75); transform: scale(1.1); }
+.real-photo { object-fit: contain !important; z-index: 1; }
+.photo-badge, .photo-credit { z-index: 2; }
+.photo-thumbs { z-index: 3; }
+.modal-art canvas { z-index: 1; }
+
+.destinos { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; }
+.destinos li { font-size: 14px; font-weight: 600; padding: 9px 14px; border-radius: 999px; background: rgba(255,255,255,0.75); border: 1px solid rgba(23,48,28,0.12); color: #17301c; }
+.trips-gallery { grid-template-columns: repeat(3, 1fr); grid-template-rows: 200px 200px 200px; }
+.tg-a { grid-column: 1 / 3; grid-row: 1 / 3; }
+.tg-b { grid-column: 3; grid-row: 1; }
+.tg-d { grid-column: 3; grid-row: 2; }
+.tg-c { grid-column: 1 / 2; grid-row: 3; }
+.tg-e { grid-column: 2; grid-row: 3; }
+.tg-f { grid-column: 3; grid-row: 3; }
+@media (max-width: 760px) {
+  .trips-gallery { grid-template-columns: 1fr 1fr; grid-template-rows: 200px 140px 140px 140px; }
+  .tg-a { grid-column: 1 / 3; grid-row: 1; }
+  .tg-b { grid-column: 1; grid-row: 2; } .tg-d { grid-column: 2; grid-row: 2; }
+  .tg-c { grid-column: 1 / 3; grid-row: 3; }
+  .tg-e { grid-column: 1; grid-row: 4; } .tg-f { grid-column: 2; grid-row: 4; }
+  .modal-art { position: relative; }
+}

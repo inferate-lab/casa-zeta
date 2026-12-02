@@ -1,7 +1,7 @@
 import Lenis from "lenis";
 import { createExperience, webglAvailable } from "./scene.js";
 import { createStudio } from "./real.js";
-import { initStore, PRODUCTS, LINES, CONFIG, thumbs, refreshThumbs, setCat, whatsappURL, toast } from "./store.js";
+import { initStore, PRODUCTS, LINES, CONFIG, PH, byId, refreshThumbs, setCat, whatsappURL, toast } from "./store.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -52,15 +52,15 @@ if (gl) {
 let studio = null;
 initStore({
   lock, unlock, scrollTo,
-  live: gl ? (p, container) => (studio ? studio.live(p, container) : () => {}) : null,
+  live: gl ? (p, container) => { try { studio = studio || createStudio(560); return studio.live(p, container); } catch (e) { console.warn(e); return () => {}; } } : null,
 });
 
 // líneas de marca
 const lineTarget = { mistica: "cepas", bienestar: "medicinales", gourmet: "comestibles", cultivo: "kits" };
-const lineRep = { mistica: "golden-teacher", bienestar: "melena-fruto", gourmet: "orellanas", cultivo: "kit-m" };
+const lineImg = { mistica: PH.gt1.thumb, bienestar: PH.aiMane.src, gourmet: PH.oyster.thumb, cultivo: PH.frascos.src };
 $("#lines").innerHTML = Object.entries(LINES).filter(([k]) => k !== "experiencias").map(([k, l], i) => `
   <a href="#tienda" class="line-card theme-${l.theme} reveal" data-goto="${lineTarget[k]}" style="transition-delay:${i * 70}ms">
-    <div class="line-media"><img alt="" data-thumb="${lineRep[k]}" /></div>
+    <div class="line-media"><img alt="" src="${lineImg[k]}" loading="lazy" referrerpolicy="no-referrer" /></div>
     <div class="line-copy">
       <span class="line-num">0${i + 1}</span>
       <h3>${l.name}</h3>
@@ -68,20 +68,6 @@ $("#lines").innerHTML = Object.entries(LINES).filter(([k]) => k !== "experiencia
       <span class="line-cta">Ver productos →</span>
     </div>
   </a>`).join("");
-
-/* ---------------- Renders realistas de producto ---------------- */
-async function buildThumbs(onProgress) {
-  if (!gl) return;
-  try { studio = createStudio(innerWidth < 760 ? 420 : 560); } catch (e) { console.warn(e); return; }
-  const list = PRODUCTS.filter((p) => !p.img);
-  for (let i = 0; i < list.length; i++) {
-    const p = list[i];
-    try { thumbs[p.id] = studio.snapshot(p); } catch (e) { console.warn("[Casa Zeta] render", p.id, e); }
-    onProgress?.((i + 1) / list.length);
-    await new Promise((r) => setTimeout(r, 0));
-  }
-  refreshThumbs();
-}
 
 /* ---------------- Preloader ---------------- */
 const pre = $("#preloader");
@@ -96,7 +82,7 @@ const minTime = new Promise((r) => setTimeout(r, reduced ? 200 : 1300));
 const fonts = document.fonts ? document.fonts.ready : Promise.resolve();
 target = 0.2;
 fonts.then(() => { target = Math.max(target, 0.35); });
-const thumbsDone = fonts.then(() => buildThumbs((f) => { target = 0.35 + f * 0.65; }));
+const thumbsDone = fonts.then(() => { target = 0.9; });
 
 Promise.all([minTime, thumbsDone]).then(() => {
   target = 1;
