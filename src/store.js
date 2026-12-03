@@ -5,7 +5,7 @@
  * ---------------------------------------------------------- */
 export const CONFIG = {
   // Número con indicativo (ej. "573001234567") o enlace https://wa.me/...
-  WHATSAPP: "",
+  WHATSAPP: "573134123449",
   CURRENCY: "COP",
   LOCALE: "es-CO",
   // Mensajes de la barra superior (puedes cambiarlos o agregar más)
