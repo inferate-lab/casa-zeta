@@ -702,3 +702,21 @@ main a, main button, main input, main .card, main .chips, main .pillar, main .gr
 .trust li span { font-size: 18px; }
 @media (max-width: 760px) { .modal-media { position: relative; } .trust { padding: 12px; } }
 .price .unit{font-size:.62em;font-weight:500;opacity:.7;margin-left:2px}
+
+/* Bienvenida */
+.welcome { position: fixed; right: 20px; bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 71; width: min(340px, calc(100vw - 32px)); padding: 18px 18px 16px; border-radius: 20px; background: rgba(18,12,32,0.94); color: #f4efe6; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 24px 60px -18px rgba(0,0,0,0.6); backdrop-filter: blur(14px); font-size: 14px; line-height: 1.45;
+  opacity: 0; transform: translateY(8px) scale(0.96); transform-origin: bottom right; transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out); }
+.welcome.on { opacity: 1; transform: none; transition-duration: 260ms; }
+.welcome-x { position: absolute; top: 8px; right: 10px; width: 28px; height: 28px; border-radius: 50%; font-size: 20px; line-height: 1; color: inherit; opacity: .6; background: none; border: 0; cursor: pointer; }
+.welcome-head { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; padding-right: 22px; }
+.welcome-av { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 50%; font-size: 22px; background: linear-gradient(135deg, #ff7ab6, #8a6bff); }
+.welcome-head strong { display: block; font-size: 15px; }
+.welcome-head small { display: flex; align-items: center; gap: 6px; opacity: .7; font-size: 12px; }
+.welcome-head small i { width: 7px; height: 7px; border-radius: 50%; background: #25d366; }
+.welcome p { margin: 0 0 12px; opacity: .85; }
+.welcome-opts { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.welcome-opts button { padding: 7px 11px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.06); color: inherit; font: inherit; font-size: 13px; cursor: pointer; transition: transform 140ms var(--ease-out), background-color 160ms ease; }
+.welcome-wa { width: 100%; padding: 11px; border-radius: 12px; border: 0; background: #25d366; color: #fff; font: inherit; font-weight: 600; cursor: pointer; transition: transform 140ms var(--ease-out); }
+.welcome-opts button:active, .welcome-wa:active { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) { .welcome-opts button:hover { background: rgba(255,255,255,0.14); } }
+@media (prefers-reduced-motion: reduce) { .welcome, .welcome.on { transform: none; } }

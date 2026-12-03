@@ -159,5 +159,18 @@ function openWhats(e, text) {
 $("#ctaWhats").addEventListener("click", (e) => openWhats(e, "¡Hola Casa Zeta! 🍄 Quiero más información."));
 $("#waFloat").addEventListener("click", (e) => openWhats(e, "¡Hola Casa Zeta! 🍄 Tengo una pregunta."));
 $("#tripBook").addEventListener("click", (e) => openWhats(e, "¡Hola Casa Zeta! 🌿 Quiero reservar un cupo en la próxima salida agroecológica. ¿Cuál es el destino y la fecha de este mes?"));
+/* ---------------- Bienvenida (una vez por sesión) ---------------- */
+(() => {
+  const w = $("#welcome"); if (!w) return;
+  let seen = false; try { seen = sessionStorage.getItem("cz-welcome") === "1"; } catch {}
+  const close = () => { w.classList.remove("on"); setTimeout(() => (w.hidden = true), 180); try { sessionStorage.setItem("cz-welcome", "1"); } catch {} };
+  const show = () => { if (seen || !w.hidden) return; w.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => w.classList.add("on"))); };
+  if (!seen) setTimeout(show, 5000);
+  $("#welcomeX").addEventListener("click", close);
+  $("#welcomeWa").addEventListener("click", (e) => { close(); openWhats(e, "¡Hola Casa Zeta! 🍄 Quiero asesoría para elegir mi producto."); });
+  w.querySelectorAll("[data-wcat]").forEach((b) => b.addEventListener("click", () => { close(); setCat(b.dataset.wcat, true); }));
+  w.querySelectorAll("[data-wgo]").forEach((b) => b.addEventListener("click", () => { close(); document.querySelector(b.dataset.wgo)?.scrollIntoView({ behavior: "smooth" }); }));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !w.hidden) close(); });
+})();
 $("#meltBtn")?.addEventListener("click", () => exp?.meltHero());
 $("#year").textContent = new Date().getFullYear();
