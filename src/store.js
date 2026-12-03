@@ -74,40 +74,42 @@ export const CATEGORIES = {
  * Si `img` está vacío, la web genera un render 3D realista del producto.
  */
 export const PRODUCTS = [
-  { id: "kit-s", cat: "kits", name: "Kit Pequeño", tag: "Inicio", price: 120000, img: "", photos: [OWN("assets/products/z-enigma-tarro.webp"), OWN("assets/products/z-tarro-bolsa.webp")], thumb: { seed: 1, rot: 0.5 },
+  { id: "kit-s", cat: "kits", name: "Kit Pequeño", tag: "Inicio", price: 65000, img: "", photos: [OWN("assets/products/z-enigma-tarro.webp"), OWN("assets/products/z-tarro-bolsa.webp")], thumb: { seed: 1, rot: 0.5 },
     sci: "Psilocybe cubensis", desc: "Kit de autocultivo pequeño con sustrato colonizado de Psilocybe cubensis, conocido como la forma más sencilla de ver crecer tu primer hongo en casa.",
     specs: ["1 bloque de sustrato", "Bolsa de fructificación", "Guía paso a paso"] },
-  { id: "kit-m", cat: "kits", name: "Kit Mediano", tag: "Destacado", featured: true, price: 190000, img: "", photos: [OWN("assets/products/z-bolsa-sustrato.webp")], thumb: { seed: 2, rot: 0.45 },
+  { id: "kit-m", cat: "kits", name: "Kit Mediano", tag: "Destacado", featured: true, price: 120000, img: "", photos: [OWN("assets/products/z-bolsa-sustrato.webp")], thumb: { seed: 2, rot: 0.45 },
     sci: "Psilocybe cubensis", desc: "Kit de autocultivo mediano de Psilocybe cubensis, conocido por dar varias oleadas de cosecha con el equilibrio justo entre espacio y rendimiento.",
     specs: ["2 bloques de sustrato", "Cámara de humedad", "Atomizador", "Asesoría por WhatsApp"] },
-  { id: "kit-l", cat: "kits", name: "Kit Grande", tag: "Pro", price: 280000, img: "", photos: [OWN("assets/products/z-bolsa-grano.webp"), PH.growbox], thumb: { seed: 3, rot: 0.4 },
+  { id: "kit-l", cat: "kits", name: "Kit Grande", tag: "Pro", price: 250000, img: "", photos: [OWN("assets/products/z-bolsa-grano.webp"), PH.growbox], thumb: { seed: 3, rot: 0.4 },
     sci: "Psilocybe cubensis", desc: "Kit de autocultivo grande de Psilocybe cubensis, pensado para cultivadores con experiencia que buscan cosechas abundantes y continuas.",
     specs: ["4 bloques de sustrato", "Monotub ventilado", "Higrómetro", "Asesoría prioritaria"] },
-  { id: "kit-esporas", cat: "kits", name: "Kit de esporas para autocultivo", tag: "Nuevo", price: 60000, img: "", photos: [OWN("assets/products/z-jeringa.webp"), OWN("assets/products/z-agar.webp")], thumb: { seed: 16, rot: 0.2, zoom: 1.4, lift: 0.6 },
+  { id: "kit-esporas", cat: "kits", name: "Kit de esporas para autocultivo", tag: "Nuevo", price: 55000, img: "", photos: [OWN("assets/products/z-jeringa.webp"), OWN("assets/products/z-agar.webp")], thumb: { seed: 16, rot: 0.2, zoom: 1.4, lift: 0.6 },
     sci: "Psilocybe cubensis", desc: "Kit de esporas de Psilocybe cubensis, conocido por ser el punto de partida del cultivo desde cero: incluye jeringa de 10 ml con esporas en solución estéril, placa de Petri con agar nutritivo para germinar y verificar la pureza, y toallitas con alcohol para trabajar en condiciones asépticas.",
     specs: ["Jeringa con esporas", "Aguja estéril", "Toallitas con alcohol", "Guía de inoculación"] },
 
-  { id: "golden-teacher", cat: "cepas", name: "Golden Teacher", tag: "Destacado", featured: true, price: 60000, img: "", photos: [OWN("assets/products/z-cosecha-guante.webp"), PH.gt1, PH.gt2], thumb: { seed: 9, rot: 0.3 },
+  { id: "golden-teacher", cat: "cepas", name: "Golden Teacher", tag: "Destacado", featured: true, price: 13000, unit: "g seco", img: "", photos: [OWN("assets/products/z-cosecha-guante.webp"), PH.gt1, PH.gt2], thumb: { seed: 9, rot: 0.3 },
     sci: "Psilocybe cubensis", desc: "Cepa Golden Teacher, conocida por sus sombreros de tono dorado a caramelo y por ser una de las variedades más populares y estables. Circula al menos desde los años 80 y su origen exacto se desconoce. Científicamente se le conoce como Psilocybe cubensis, variedad Golden Teacher.", specs: ["P. cubensis", "Cepa clásica", "Deshidratado"] },
-  { id: "hillbilly", cat: "cepas", name: "Hillbilly", tag: "Cepa", price: 60000, img: "", photos: [OWN("assets/products/z-cosecha-bandeja.webp"), PH.portrait, PH.growbox], thumb: { seed: 4, rot: 0.8 },
+  { id: "hillbilly", cat: "cepas", name: "Hillbilly", tag: "Cepa", price: 14000, unit: "g seco", img: "", photos: [OWN("assets/products/z-cosecha-bandeja.webp"), PH.portrait, PH.growbox], thumb: { seed: 4, rot: 0.8 },
     sci: "Psilocybe cubensis", desc: "Cepa Hillbilly, recolectada en Arkansas (EE. UU.) a finales de los 90, conocida por su resistencia a la contaminación, su colonización rápida y sus sombreros grandes sobre tallos cortos y gruesos. Científicamente se le conoce como Psilocybe cubensis, variedad Hillbilly.", specs: ["P. cubensis", "Deshidratado", "Empaque al vacío"] },
-  { id: "enigma", cat: "cepas", name: "Enigma", tag: "Rara", price: 75000, img: "", photos: [OWN("assets/products/z-enigma.webp"), OWN("assets/products/z-enigma-tarro.webp")], thumb: { seed: 5, rot: 0.2, zoom: 1.08 },
+  { id: "enigma", cat: "cepas", name: "Enigma", tag: "Rara", price: 25000, unit: "g seco", img: "", photos: [OWN("assets/products/z-enigma.webp"), OWN("assets/products/z-enigma-tarro.webp")], thumb: { seed: 5, rot: 0.2, zoom: 1.08 },
     sci: "Psilocybe cubensis", desc: "Cepa Enigma, conocida por ser una mutación de Tidal Wave (Penis Envy × B+) que no forma sombrero ni velo: crece en masas densas parecidas a un coral o un cerebro y casi no produce esporas, por lo que se propaga por clonación. Científicamente, Psilocybe cubensis, variedad Enigma.", specs: ["P. cubensis", "Mutación sin sombrero", "Deshidratado"] },
-  { id: "albino", cat: "cepas", name: "Albino", tag: "Cepa", price: 70000, img: "", photos: [OWN("assets/products/z-cosecha-guante.webp"), PH.albino], thumb: { seed: 6, rot: 0.6 },
-    sci: "Psilocybe cubensis", desc: "Cepa Albino, conocida por su color blanco casi translúcido. En realidad la mayoría de estas cepas son leucísticas (pierden pigmento, pero no del todo), no albinas verdaderas. Científicamente se le conoce como Psilocybe cubensis, variedad albina.", specs: ["P. cubensis", "Leucístico", "Deshidratado"] },
-  { id: "blue-vuitton", cat: "cepas", name: "Bluey Vuitton", tag: "Premium", price: 80000, img: "", photos: [OWN("assets/products/z-cosecha-bandeja.webp"), PH.indoor, PH.portrait], thumb: { seed: 7, rot: 0.5 },
+  { id: "albino", cat: "cepas", name: "Albino Blue Moon", tag: "Cepa", price: 15000, unit: "g seco", img: "", photos: [OWN("assets/products/z-cosecha-guante.webp"), PH.albino], thumb: { seed: 6, rot: 0.6 },
+    sci: "Psilocybe cubensis", desc: "Cepa Albino Blue Moon, conocida por su color blanco casi translúcido. En realidad la mayoría de estas cepas son leucísticas (pierden pigmento, pero no del todo), no albinas verdaderas. Científicamente se le conoce como Psilocybe cubensis, variedad albina.", specs: ["P. cubensis", "Leucístico", "Deshidratado"] },
+  { id: "blue-vuitton", cat: "cepas", name: "Bluey Vuitton", tag: "Premium", price: 16000, unit: "g seco", img: "", photos: [OWN("assets/products/z-cosecha-bandeja.webp"), PH.indoor, PH.portrait], thumb: { seed: 7, rot: 0.5 },
     sci: "Psilocybe cubensis", desc: "Cepa Bluey Vuitton, desarrollada por el cultivador Silly Cybin, conocida por su intenso azulado al manipularla y por sus tallos gruesos. Científicamente, Psilocybe cubensis, variedad Bluey Vuitton.", specs: ["P. cubensis", "Edición premium", "Deshidratado"] },
-  { id: "nutcracker", cat: "cepas", name: "Nutcracker", tag: "Cepa", price: 65000, img: "", photos: [PH.thai, PH.gt2], thumb: { seed: 8, rot: 0.9 },
+  { id: "nutcracker", cat: "cepas", name: "Nutcracker", tag: "Cepa", price: 15000, unit: "g seco", img: "", photos: [PH.thai, PH.gt2], thumb: { seed: 8, rot: 0.9 },
     sci: "Psilocybe cubensis", desc: "Cepa Nutcracker, una variedad relativamente nueva, conocida por sus sombreros con grietas y fisuras (de ahí su nombre, «cascanueces») y sus cuerpos fructíferos densos. Científicamente, Psilocybe cubensis, variedad Nutcracker.", specs: ["P. cubensis", "Fructificación densa", "Deshidratado"] },
 
   { id: "caps-micro", cat: "microdosis", name: "Cápsulas de microdosis", tag: "Ritual", price: 85000, img: "", photos: [PH.aiMicro, PH.bottle], thumb: { seed: 10, rot: 0.15 },
     sci: "Psilocybe cubensis", desc: "Cápsulas vegetales con hongo deshidratado y pulverizado, conocidas por ser la forma más práctica y discreta del ritual de microdosis. La psilocibina, el compuesto del hongo, se investiga hoy en ensayos clínicos para la depresión y otros tratamientos de salud mental.", specs: ["Cápsula vegetal", "Frasco sellado", "Lote trazable"],
     uses: ["Apoyo al estado de ánimo: la psilocibina se estudia en ensayos clínicos para la depresión resistente al tratamiento, con resultados positivos en fase 3", "También se investiga en ansiedad, adicciones y otros procesos terapéuticos", "Quienes hacen microdosis buscan sobre todo ánimo, enfoque y creatividad en el día a día", "La evidencia sobre microdosis específicamente aún es limitada: no reemplaza un tratamiento médico. Si tomas antidepresivos u otros medicamentos, consulta antes a un profesional"] },
-  { id: "choco", cat: "microdosis", name: "Chocolates de hongos", tag: "Destacado", featured: true, price: 45000, img: "", photos: [REN("assets/products/render-choco.webp")], thumb: { seed: 11, rot: -0.45, zoom: 1.45, lift: 0.75 },
-    sci: "Psilocybe cubensis + Theobroma cacao", desc: "Chocolate de cacao colombiano con hongo, conocido por unir sabor y ritual en una barra porcionada. Elaborado con Psilocybe cubensis y cacao (Theobroma cacao).", specs: ["Cacao 70%", "Barra porcionada", "Empaque térmico"] },
+  { id: "choco", cat: "microdosis", name: "Trufa de chocolate con hongos", tag: "Destacado", featured: true, price: 45000, img: "", photos: [REN("assets/products/render-choco.webp")], thumb: { seed: 11, rot: -0.45, zoom: 1.45, lift: 0.75 },
+    sci: "Psilocybe cubensis + Theobroma cacao", desc: "Chocolate de cacao colombiano con hongo, conocido por unir sabor y ritual en una trufa individual. Elaborado con Psilocybe cubensis y cacao (Theobroma cacao).", specs: ["Cacao 70%", "Trufa individual", "Empaque térmico"] },
+  { id: "choco-barra", cat: "microdosis", name: "Barra de chocolate con hongos", tag: "Para compartir", price: 80000, img: "", photos: [REN("assets/products/render-choco.webp")], thumb: { seed: 18, rot: -0.45, zoom: 1.45, lift: 0.75 },
+    sci: "Psilocybe cubensis + Theobroma cacao", desc: "Barra de chocolate de cacao colombiano con hongo, conocida por ser la presentación porcionada para dosificar por onzas o compartir. Elaborada con Psilocybe cubensis y cacao (Theobroma cacao).", specs: ["Cacao 70%", "Barra porcionada", "Empaque térmico"] },
   { id: "miel", cat: "microdosis", name: "Miel de abeja con hongos", tag: "Nuevo", price: 50000, img: "", photos: [PH.honey], thumb: { seed: 17, rot: 0.25 },
     sci: "Psilocybe cubensis + miel de Apis mellifera", desc: "Miel de abeja pura infusionada con hongo, conocida por ser una forma suave y natural de llevar el ritual a tu día: en una cucharadita, sola, en infusiones o con frutas.",
-    specs: ["Miel 100% de abeja", "Frasco de vidrio", "Incluye cuchara de madera"] },
+    specs: ["Potencia: 2 g de hongo", "Miel 100% de abeja", "Frasco de vidrio"] },
 
   { id: "melena-polvo", cat: "medicinales", name: "Melena de León pulverizada", tag: "Destacado", featured: true, price: 70000, img: "", photos: [PH.aiMane, PH.powder], thumb: { seed: 12, rot: 0.1 },
     sci: "Hericium erinaceus", desc: "Melena de León pulverizada, conocida por su forma de cascada de espinas blancas y usada como apoyo para la memoria, la concentración y el sistema nervioso. Se estudia por sus erinacinas y hericenonas. Científicamente, Hericium erinaceus.", specs: ["Hericium erinaceus", "Polvo fino", "100 g"],
@@ -115,12 +117,12 @@ export const PRODUCTS = [
   { id: "melena-fruto", cat: "medicinales", name: "Melena de León fruto entero", tag: "Natural", price: 55000, img: "", photos: [OWN("assets/products/z-melena-seca.webp"), PH.mane2], thumb: { seed: 13, rot: 0.4 },
     sci: "Hericium erinaceus", desc: "Melena de León en fruto entero deshidratado, conocida en la tradición asiática como alimento y tónico para la mente y la digestión, ideal para infusiones o cocina. Científicamente se le conoce como Hericium erinaceus.", specs: ["Hericium erinaceus", "Fruto entero", "Deshidratado"],
     uses: ["Memoria y concentración: estudios en adultos con deterioro cognitivo leve observaron mejoras en la función cognitiva", "Estado de ánimo: investigaciones pequeñas sugieren apoyo en ansiedad y depresión leves", "Sistema nervioso: sus erinacinas y hericenonas se estudian por estimular el factor de crecimiento nervioso (NGF)", "Salud digestiva: se asocia con una microbiota más rica en bacterias beneficiosas", "La evidencia es prometedora pero preliminar; algunas personas reportan molestias estomacales. No reemplaza el consejo de un profesional de la salud"] },
-  { id: "melena-caps", cat: "medicinales", name: "Cápsulas de Melena de León", tag: "Diario", price: 80000, img: "", photos: [PH.bottle, PH.aiMane], thumb: { seed: 14, rot: 0.15 },
+  { id: "melena-caps", cat: "medicinales", name: "Microdosis de Melena de León", tag: "Diario", price: 50000, img: "", photos: [PH.bottle, PH.aiMane], thumb: { seed: 14, rot: 0.15 },
     sci: "Hericium erinaceus", desc: "Cápsulas de Melena de León, la forma más cómoda de incluir en tu rutina este hongo funcional, usado como apoyo para el enfoque, el ánimo y el sistema nervioso. Científicamente, Hericium erinaceus.", specs: ["Cápsula vegetal", "60 unidades", "Sin aditivos"],
     uses: ["Memoria y concentración: estudios en adultos con deterioro cognitivo leve observaron mejoras en la función cognitiva", "Estado de ánimo: investigaciones pequeñas sugieren apoyo en ansiedad y depresión leves", "Sistema nervioso: sus erinacinas y hericenonas se estudian por estimular el factor de crecimiento nervioso (NGF)", "Salud digestiva: se asocia con una microbiota más rica en bacterias beneficiosas", "La evidencia es prometedora pero preliminar; algunas personas reportan molestias estomacales. No reemplaza el consejo de un profesional de la salud"] },
 
-  { id: "orellanas", cat: "comestibles", name: "Orellanas", tag: "Fresco", price: 25000, img: "", photos: [PH.oyster], thumb: { seed: 15, rot: 0.6 },
-    sci: "Pleurotus ostreatus", desc: "Orellana u hongo ostra, conocida por su forma de abanico, su textura suave y su sabor delicado en la cocina. Científicamente se le conoce como Pleurotus ostreatus.", specs: ["Pleurotus ostreatus", "500 g", "Cosecha de la semana"] },
+  { id: "orellanas", cat: "comestibles", name: "Orellanas (1 kg)", tag: "Fresco", price: 26000, img: "", photos: [PH.oyster], thumb: { seed: 15, rot: 0.6 },
+    sci: "Pleurotus ostreatus", desc: "Orellana u hongo ostra, conocida por su forma de abanico, su textura suave y su sabor delicado en la cocina. Científicamente se le conoce como Pleurotus ostreatus.", specs: ["Pleurotus ostreatus", "1 kg", "Cosecha de la semana"] },
 
   { id: "salida", cat: "experiencias", name: "Salida recreativa agroecológica", tag: "Cada mes", price: 30000,
     img: "", photos: [PH.arvi, PH.quitasolCamino, PH.quitasol, PH.trip1],
@@ -135,6 +137,7 @@ PRODUCTS.forEach((p) => { p.line = CATEGORIES[p.cat].line; p.theme = LINES[p.lin
 /* ---------------- Utilidades ---------------- */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+export const per = (p) => (p.unit ? ` / ${p.unit}` : "");
 export const money = (n) => new Intl.NumberFormat(CONFIG.LOCALE, { style: "currency", currency: CONFIG.CURRENCY, maximumFractionDigits: 0 }).format(n);
 export const byId = Object.fromEntries(PRODUCTS.map((p) => [p.id, p]));
 const store = {
@@ -178,7 +181,7 @@ function cardHTML(p, i) {
       <p class="desc">${p.desc}</p>
       ${p.includes ? `<div class="card-badges">${p.includes.map((x) => `<span>${esc(x)}</span>`).join("")}</div>` : ""}
       <div class="card-foot">
-        <span class="price">${money(p.price)}</span>
+        <span class="price">${money(p.price)}<small class="unit">${per(p)}</small></span>
         <button class="add" data-add="${p.id}" aria-label="Agregar ${esc(p.name)} a la bolsa">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>Agregar</span>
         </button>
@@ -280,7 +283,7 @@ function renderCart() {
     return `<div class="cart-line">
       <div class="line-art theme-${p.theme}">${artHTML(p)}</div>
       <div>
-        <h5>${p.name}</h5><small>${money(p.price)}</small>
+        <h5>${p.name}</h5><small>${money(p.price)}${per(p)}</small>
         ${p.includes ? `<div class="line-badges">${p.includes.map((x) => `<span>${esc(x)}</span>`).join("")}</div>` : ""}
         <div class="qty"><button data-dec="${id}" aria-label="Quitar uno">−</button><span>${q}</span><button data-inc="${id}" aria-label="Agregar uno">+</button></div>
       </div>
@@ -331,7 +334,7 @@ function checkout() {
   const city = $("#custCity").value.trim();
   const msg = [
     "¡Hola Casa Zeta! 🍄 Quiero hacer este pedido:", "",
-    ...entries.map(([id, q]) => `• ${q} × ${byId[id].name} — ${money(byId[id].price * q)}` + (byId[id].includes ? `\n   Incluye: ${byId[id].includes.map((x) => x.replace(/^\S+\s/, "")).join(", ")}` : "")), "",
+    ...entries.map(([id, q]) => `• ${q}${byId[id].unit ? " g" : " ×"} ${byId[id].name} — ${money(byId[id].price * q)}` + (byId[id].includes ? `\n   Incluye: ${byId[id].includes.map((x) => x.replace(/^\S+\s/, "")).join(", ")}` : "")), "",
     `*Total: ${money(cartTotal())}*`,
     name ? `Nombre: ${name}` : null,
     city ? `Ciudad: ${city}` : null,
@@ -395,7 +398,7 @@ function openModal(id) {
   uses.hidden = !p.uses;
   uses.querySelector("h4").textContent = p.howTitle || "Para qué se usa";
   uses.querySelector("ul").innerHTML = (p.uses || []).map((u) => `<li>${esc(u)}</li>`).join("");
-  $("#mPrice").textContent = money(p.price);
+  $("#mPrice").textContent = money(p.price) + per(p);
   $("#modal").hidden = false;
   requestAnimationFrame(() => {
     $("#modal").classList.add("on");

@@ -701,3 +701,4 @@ main a, main button, main input, main .card, main .chips, main .pillar, main .gr
 .trust li { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; font-size: 12px; font-weight: 600; padding: 12px 8px; border-radius: 14px; background: rgba(127,127,127,0.08); border: 1px solid var(--c-line, var(--line)); color: var(--c-text, var(--text)); }
 .trust li span { font-size: 18px; }
 @media (max-width: 760px) { .modal-media { position: relative; } .trust { padding: 12px; } }
+.price .unit{font-size:.62em;font-weight:500;opacity:.7;margin-left:2px}

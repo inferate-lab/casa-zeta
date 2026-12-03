@@ -564,7 +564,7 @@ export function buildModel(p) {
     case "kit-m": return kit("m");
     case "kit-l": return kit("l");
     case "caps-micro": return bottle({ glass: "#4a1d06", capColor: "#111", capsA: "#8a00ff", capsB: "#f3efff", label: labelTexture({ bg: "#141743", fg: "#ffffff", accent: ["#8a00ff", "#ff1a8c", "#EF3702"], title: "MICRODOSIS", sub: "Cápsulas · P. cubensis" }) });
-    case "choco": return chocolate();
+    case "choco": case "choco-barra": return chocolate();
     case "miel": return honey();
     case "kit-esporas": return sporeKit();
     case "melena-polvo": return powder();
